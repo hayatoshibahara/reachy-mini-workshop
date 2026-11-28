@@ -1,7 +1,7 @@
 # スクリプト版
 
-`main.ipynb` を Jupyter Notebook なしで検証するための Python スクリプト集です。
-前提環境（Git / Git LFS / uv）のインストールは `main.ipynb` を参照してください。
+Reachy Mini SDK と OpenAI API を、シミュレータ（または実機）で順に試すための Python スクリプト集です。
+前提環境（[Git](https://git-scm.com/downloads) / [Git LFS](https://git-lfs.com) / [uv](https://docs.astral.sh/uv/getting-started/installation/)）は、それぞれ公式の手順でインストールしてください。
 
 ## インストール
 
@@ -69,7 +69,7 @@ python script/01_move.py
 | `14_look_at_object.py` | 「アヒルを見て」で、シミュレータ内の物の方を向く | API キー、シミュレータのカメラ |
 | `15_doa.py` | 声がした方向に振り向く（音の到来方向、Ctrl+C で終了） | **実機専用**（マイクアレイ） |
 | `16_conversation.py` | 会話デモ（3 ターン、各 4 秒録音） | API キー |
-| `17_live.py` | gpt-live-1.1 の全二重の会話デモ（Ctrl+C で終了、ヘッドホン推奨） | API キー |
+| `17_live.py` | gpt-live-1.1 の全二重の会話デモ（Ctrl+C で終了） | API キー |
 
 `common.py` は各スクリプトが共有するヘルパーで、単体では実行しません。
 

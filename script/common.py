@@ -1,4 +1,4 @@
-"""script/ 内の各スクリプトが共有するヘルパー（main.ipynb と同じ処理）。"""
+"""script/ 内の各スクリプトが共有するヘルパー。"""
 
 import asyncio
 import base64

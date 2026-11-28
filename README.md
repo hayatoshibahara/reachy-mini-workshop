@@ -6,8 +6,9 @@ Reachy Mini SDK と OpenAI API を使い、シンプルなカスケード型パ�
 
 ## 資料
 
-- [GitHub](https://github.com/hayatoshibahara/reachy-mini-workshop/blob/main/main.ipynb)
-- [Google Colab](https://colab.research.google.com/github/hayatoshibahara/reachy-mini-workshop/blob/main/main.ipynb)（読むためのリンクです。シミュレータは Colab では動きません。実行は下の Codespaces かローカル環境で行ってください）
+- [スライド（PDF）](slides/workshop.pdf)
+- [スライドの原稿](slides/workshop.md)（Marp）
+- [スクリプト一覧と実行方法](script/README.md)
 
 ## 使い方（GitHub Codespaces・おすすめ）
 
@@ -24,7 +25,7 @@ Reachy Mini SDK と OpenAI API を使い、シンプルなカスケード型パ�
    - 📷 カメラ: ロボットのカメラとして使う
    - 初回はブラウザがマイク・カメラの使用許可を求めるので「許可」を選ぶ
    - スピーカーとマイクを同時に使うときは、**ヘッドホンを使う**（ロボットが自分の声を拾わないように）
-4. VS Code で `main.ipynb` を開くか、`script/` のスクリプトをターミナルで実行する
+4. `script/` のスクリプトをターミナルで実行する（[一覧](script/README.md)）
 
 OpenAI API キーは、Codespaces のシークレット `OPENAI_API_KEY` に登録します（GitHub の Settings → Codespaces → Secrets）。
 
@@ -46,9 +47,13 @@ REACHY_MINI_CAMERA=sim bash .devcontainer/start.sh
 
 ## 使い方（ローカル環境）
 
-1. リポジトリをローカル環境にダウンロード
+1. Git・Git LFS・uv を、それぞれ公式の手順でインストールする
+   - [Git](https://git-scm.com/downloads)
+   - [Git LFS](https://git-lfs.com)（インストール後に `git lfs install` を実行）
+   - [uv](https://docs.astral.sh/uv/getting-started/installation/)
+2. リポジトリをローカル環境にダウンロード
   ```sh
   git clone https://github.com/hayatoshibahara/reachy-mini-workshop.git
   ```
-2. [Visual Studio Code](https://code.visualstudio.com/) をインストールし、ダウンロードしたリポジトリを開く
-3. `main.ipynb` を開き、開発をはじめる
+3. [Visual Studio Code](https://code.visualstudio.com/) をインストールし、ダウンロードしたリポジトリを開く
+4. [script/README.md](script/README.md) の手順で SDK をインストールし、シミュレータを起動してスクリプトを実行する
