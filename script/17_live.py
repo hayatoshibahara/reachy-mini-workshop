@@ -10,7 +10,7 @@
 Responses モデルが呼んだ関数（play_robot_move / capture_camera_image）をこのスクリプトが実行する。
 
 使い方: python script/17_live.py   （Ctrl+C で終了）
-スピーカーの音をマイクが拾うと自分の声に反応してしまうので、ヘッドホンを使うこと。
+ロボット自身の声は、エコーキャンセル（シミュレータでは PC 側のソフトウェア、実機ではマイクアレイ）で取り除かれる。
 """
 
 import asyncio
