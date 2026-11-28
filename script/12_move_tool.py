@@ -29,7 +29,9 @@ async def main(mini):
         tools=[CAMERA_TOOL, play_move_tool],
         input=user_input,
     )
-    response = await respond_with_tools(client, mini, response, registry)
+    response = await respond_with_tools(
+        client, mini, response, registry, instructions=REACHY_MINI_SYSTEM_PROMPT
+    )
     print(response.output_text)
 
 

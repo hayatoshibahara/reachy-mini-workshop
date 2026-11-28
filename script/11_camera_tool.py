@@ -29,7 +29,9 @@ async def main(mini):
     )
     if any(item.type == "function_call" for item in response.output):
         print("カメラ撮影の呼び出しが検出されました。画像を取得して回答に反映します...")
-    response = await respond_with_tools(client, mini, response)
+    response = await respond_with_tools(
+        client, mini, response, instructions=REACHY_MINI_SYSTEM_PROMPT
+    )
     print(response.output_text)
 
 

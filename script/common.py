@@ -241,8 +241,11 @@ async def run_tool_call(mini, call, registry=None):
     raise ValueError(f"未対応のツール: {call.name}")
 
 
-async def respond_with_tools(client, mini, response, registry=None):
-    """モデルがツールを呼び出す限り実行し、結果を返し続けて最終応答を返す。"""
+async def respond_with_tools(client, mini, response, registry=None, *, instructions):
+    """モデルがツールを呼び出す限り実行し、結果を返し続けて最終応答を返す。
+
+    previous_response_id でつないでも instructions は引き継がれないため、毎回渡し直す。
+    """
     calls = [item for item in response.output if item.type == "function_call"]
     while calls:
         outputs = [
@@ -255,6 +258,7 @@ async def respond_with_tools(client, mini, response, registry=None):
         ]
         response = client.responses.create(
             model=LLM_MODEL,
+            instructions=instructions,
             previous_response_id=response.id,
             input=outputs,
         )
