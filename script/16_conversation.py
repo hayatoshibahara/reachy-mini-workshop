@@ -24,6 +24,11 @@ from common import (
     transcribe,
 )
 
+# TODO: 13〜15 のデモを、この会話の中でも使えるようにする
+# - 顔のトラッキング（13_face_follow.py）: 会話中は話し相手の顔を目で追う
+# - 物を見る（14_look_at_object.py）: 「アヒルを見て」に応えるツール（look_at_object）として、tools に加える
+# - 音の到来方向（15_doa.py）: 話しかけられた方向に振り向いてから聞く（実機のみ）
+
 N_TURNS = 3
 RECORD_SECONDS = 4
 
@@ -68,7 +73,10 @@ async def main(mini):
             previous_response_id=previous_response_id,
             tools=[CAMERA_TOOL, play_move_tool],
         )
-        response = await respond_with_tools(client, mini, response, registry)
+        response = await respond_with_tools(
+            client, mini, response, registry,
+            instructions=REACHY_MINI_EXPRESSIVE_SYSTEM_PROMPT,
+        )
         previous_response_id = response.id
         print(f"Reachy Mini: {response.output_text}")
 

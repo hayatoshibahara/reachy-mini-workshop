@@ -10,7 +10,7 @@
     "8000": { "label": "Reachy Mini daemon", "onAutoForward": "silent" }
   },
   "secrets": {
-    "OPENAI_API_KEY": { "description": "OpenAI API キー（07〜09, 11〜13 で使用）" }
+    "OPENAI_API_KEY": { "description": "OpenAI API キー（07〜09, 11, 12, 14, 16, 17 で使用）" }
   },
   "postStartCommand": "bash .devcontainer/start.sh",
   "customizations": {

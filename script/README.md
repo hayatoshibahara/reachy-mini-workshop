@@ -23,7 +23,7 @@ uv pip install soundfile python-dotenv openai torch torchaudio pillow
 
 インストールしていないと、スクリプトの実行時に `ModuleNotFoundError: No module named 'soundfile'` のようなエラーになります。その場合は、仮想環境を有効化した状態で、足りないパッケージを `uv pip install` で追加してください。
 
-OpenAI API を使うスクリプト（`07`〜`09`、`11`〜`13`）のために、リポジトリ直下に `.env` を作成します。
+OpenAI API を使うスクリプト（`07`〜`09`、`11`、`12`、`14`、`16`、`17`）のために、リポジトリ直下に `.env` を作成します。
 
 ```sh
 OPENAI_API_KEY=sk-proj-xxxxxxxx
@@ -65,7 +65,11 @@ python script/01_move.py
 | `10_vad.py` | `recorded.wav` から発話区間を抽出 | 先に `04` |
 | `11_camera_tool.py [質問]` | カメラを使う Function Calling | API キー |
 | `12_move_tool.py [指示]` | ダンス・感情の動きを使う Function Calling | API キー |
-| `13_conversation.py` | 会話デモ（3 ターン、各 4 秒録音） | API キー |
+| `13_face_follow.py` | PC のカメラに映った顔を目で追う（Ctrl+C で終了） | PC のカメラ |
+| `14_look_at_object.py` | 「アヒルを見て」で、シミュレータ内の物の方を向く | API キー、シミュレータのカメラ |
+| `15_doa.py` | 声がした方向に振り向く（音の到来方向、Ctrl+C で終了） | **実機専用**（マイクアレイ） |
+| `16_conversation.py` | 会話デモ（3 ターン、各 4 秒録音） | API キー |
+| `17_live.py` | gpt-live-1.1 の全二重の会話デモ（Ctrl+C で終了、ヘッドホン推奨） | API キー |
 
 `common.py` は各スクリプトが共有するヘルパーで、単体では実行しません。
 
@@ -164,5 +168,5 @@ SDK は Linux で `PyGObject` を pip でビルドして使います。JetPack �
 
 - **`mjpython` は使えない:** `mjpython` は macOS 専用です。Linux ではシミュレータを `reachy-mini-daemon --sim --scene minimal` で起動します。MuJoCo の描画に OpenGL が必要なため、ディスプレイを接続するか、ヘッドレスなら `MUJOCO_GL=egl` を設定します。
 - **音声・カメラ:** Jetson にはオンボードのマイクとスピーカーが無いので、USB マイク・スピーカー、またはカメラを接続し、`03_devices.py` で認識されているか確認します。シミュレータ上のカメラは MuJoCo UDP 経由です。
-- **torch:** `10_vad.py` と `13_conversation.py` が使う Silero VAD は CPU で十分に動きます。PyPI の aarch64 版 `torch` は CUDA なしの CPU 版になります。GPU を使いたい場合は、JetPack 対応の NVIDIA 提供ホイールを別途入れてください。
+- **torch:** `10_vad.py` と `16_conversation.py` が使う Silero VAD は CPU で十分に動きます。PyPI の aarch64 版 `torch` は CUDA なしの CPU 版になります。GPU を使いたい場合は、JetPack 対応の NVIDIA 提供ホイールを別途入れてください。
 - **メモリ:** Orin Nano（4GB / 8GB）では、`cargo cinstall` や `torch` のインストール中にメモリ不足になることがあります。その場合はスワップを追加するか、`cargo cinstall` に `-j 2` を付けてください。
