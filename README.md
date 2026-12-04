@@ -117,7 +117,7 @@ Python 版で一通り動かしたら、同じシミュレータを TypeScript �
 
 > typescript/README.md の手順で `npm install` して。`.env` の `HF_TOKEN` は自分で書いた。
 
-Python 版と違い、Hugging Face の中継サーバーを経由してロボットにつなぐので、トークンを 2 つ用意し、`hf auth login` のあとにシミュレータを起動し直します。
+Python 版と違い、Hugging Face の中継サーバーを経由してロボットにつなぐので、トークンを 2 つ用意し、`python typescript/login_daemon.py` でシミュレータにトークン A を渡してから、シミュレータを起動し直します。
 
 ### 7. ブラウザシミュレータを試す（任意）
 

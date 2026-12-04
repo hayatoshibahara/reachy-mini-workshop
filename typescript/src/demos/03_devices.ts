@@ -11,8 +11,10 @@ export const demo: Demo = {
         log(`マイク     : ${await robot.getMicrophoneVolume()}%`);
 
         log('\n=== スピーカーとマイクの音量を100%に設定 ===');
-        log(`スピーカー : ${(await robot.setVolume(100)) ?? '✗ 設定失敗'}%`);
-        log(`マイク     : ${(await robot.setMicrophoneVolume(100)) ?? '✗ 設定失敗'}%`);
+        // 設定できなければ null が返る
+        const result = (volume: number | null) => (volume == null ? '✗ 設定失敗' : `${volume}%`);
+        log(`スピーカー : ${result(await robot.setVolume(100))}`);
+        log(`マイク     : ${result(await robot.setMicrophoneVolume(100))}`);
 
         log('\n=== カメラの映像 ===');
         const frame = await getFrame(video);

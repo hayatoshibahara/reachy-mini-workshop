@@ -10,3 +10,4 @@ __pycache__
 look_target.jpg
 node_modules
 slides/dist
+typescript/dist

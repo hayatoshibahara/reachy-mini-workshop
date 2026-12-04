@@ -1,5 +1,5 @@
 // ページの骨組み: ロボットにつなぎ、src/demos/ のデモをボタンにして並べる。
-import { ReachyMini } from '@pollen-robotics/reachy-mini-sdk';
+import { type AutoConnectRobotChoice, ReachyMini } from '@pollen-robotics/reachy-mini-sdk';
 import { type Demo, type DemoContext, sleep } from './common';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -10,6 +10,7 @@ const image = $<HTMLImageElement>('image');
 const input = $<HTMLInputElement>('input');
 const downloads = $<HTMLDivElement>('downloads');
 const connectButton = $<HTMLButtonElement>('connect');
+const robotsEl = $<HTMLDivElement>('robots');
 const stopButton = $<HTMLButtonElement>('stop');
 const demosEl = $<HTMLDivElement>('demos');
 
@@ -98,6 +99,31 @@ async function wakeUpRobot() {
     }
 }
 
+/**
+ * 同じ Hugging Face アカウントのロボットが複数あるとき（シミュレータと実機など）、つなぐ先をボタンで選ぶ。
+ * 1台だけなら SDK が自動で選ぶので、これは呼ばれない
+ */
+function pickRobot(robots: AutoConnectRobotChoice[]): Promise<string | null> {
+    statusEl.textContent = 'つなぐロボットを選んでください';
+    return new Promise((resolve) => {
+        const choose = (id: string | null) => {
+            robotsEl.replaceChildren();
+            resolve(id);
+        };
+        const choices = robots.map((r) => {
+            const button = document.createElement('button');
+            const seen = r.lastSeenAgeSeconds == null ? '' : `、${Math.round(r.lastSeenAgeSeconds)} 秒前に確認`;
+            button.textContent = `→ ${r.name ?? '(名前なし)'}（${r.id.slice(0, 8)}${seen}）`;
+            button.onclick = () => choose(r.id);
+            return button;
+        });
+        const cancel = document.createElement('button');
+        cancel.textContent = 'やめる';
+        cancel.onclick = () => choose(null);
+        robotsEl.replaceChildren(...choices, cancel);
+    });
+}
+
 async function connect() {
     const token = import.meta.env.HF_TOKEN as string | undefined;
     if (!token) {
@@ -107,12 +133,12 @@ async function connect() {
     connectButton.disabled = true;
     statusEl.textContent = '接続しています...';
     try {
-        // Hugging Face の中継サーバーにつなぎ、ロボット（シミュレータ）が1台だけなら自動で選んで WebRTC のセッションを始める。
+        // Hugging Face の中継サーバーにつなぎ、ロボット（シミュレータ）が1台だけなら自動で、複数なら pickRobot で選んで WebRTC のセッションを始める。
         // 前のセッションが終わった直後は、数秒ほどロボットが「使用中」で見つからないので、少し待ってやり直す
         let robotName: string | null = null;
         for (let attempt = 1; ; attempt++) {
             try {
-                ({ robotName } = await robot.autoConnect({ token, wakeOnConnect: false }));
+                ({ robotName } = await robot.autoConnect({ token, wakeOnConnect: false, pickRobot }));
                 break;
             } catch (e) {
                 const busy = e instanceof Error && e.message.includes('No reachable robots');
