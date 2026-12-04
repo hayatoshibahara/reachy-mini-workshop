@@ -1,4 +1,4 @@
-"""script/ 内の各スクリプトが共有するヘルパー。"""
+"""python/ 内の各スクリプトが共有するヘルパー。"""
 
 import asyncio
 import base64

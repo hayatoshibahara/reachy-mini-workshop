@@ -1,6 +1,6 @@
 """recorded.wav を文字起こしし、Responses API で回答を生成する（先に 04_record.py を実行）。
 
-使い方: python script/08_response.py [テキスト]  （テキストを渡すと文字起こしを省略）
+使い方: python python/08_response.py [テキスト]  （テキストを渡すと文字起こしを省略）
 """
 
 import sys

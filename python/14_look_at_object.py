@@ -6,8 +6,8 @@
 LLM が答える位置はずれることがあるので、向いたあとにもう一度撮って位置を確かめ、
 画像の中央に来るまで（最大 MAX_ROUNDS 回）向きを直す。
 
-使い方: python script/14_look_at_object.py [指示]   （指示を省略すると、入力を待つ）
-  例: python script/14_look_at_object.py アヒルを見て
+使い方: python python/14_look_at_object.py [指示]   （指示を省略すると、入力を待つ）
+  例: python python/14_look_at_object.py アヒルを見て
 
 シミュレータのカメラを使うので、シミュレータを --headless なしで起動しておく（macOS は mjpython で起動する）。
 """

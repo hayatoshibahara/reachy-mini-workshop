@@ -4,7 +4,7 @@
 PC のカメラ（Web カメラ）を直接開き、SDK の顔検出（YuNet）で顔を見つけ、
 「PC のカメラ ＝ ロボットの目」とみなしてその方向に頭を向ける。
 
-使い方: python script/13_face_follow.py   （Ctrl+C で終了）
+使い方: python python/13_face_follow.py   （Ctrl+C で終了）
 macOS では、初回に「ターミナル（または VS Code）がカメラにアクセスしようとしています」と出るので許可する。
 
 参考: 実機では、

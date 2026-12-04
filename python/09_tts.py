@@ -1,6 +1,6 @@
 """テキストから音声を生成し、Reachy Mini のスピーカーで再生する。
 
-使い方: python script/09_tts.py [テキスト]
+使い方: python python/09_tts.py [テキスト]
 """
 
 import sys

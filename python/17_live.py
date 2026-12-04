@@ -9,7 +9,7 @@
 音声モデルが「これは調べる・動く必要がある」と判断すると Responses モデルに仕事を渡し、
 Responses モデルが呼んだ関数（play_robot_move / capture_camera_image）をこのスクリプトが実行する。
 
-使い方: python script/17_live.py   （Ctrl+C で終了）
+使い方: python python/17_live.py   （Ctrl+C で終了）
 ロボット自身の声は、エコーキャンセル（シミュレータでは PC 側のソフトウェア、実機ではマイクアレイ）で取り除かれる。
 """
 

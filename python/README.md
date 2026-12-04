@@ -1,4 +1,4 @@
-# スクリプト版
+# Python 版
 
 Reachy Mini SDK と OpenAI API を、シミュレータ（または実機）で順に試すための Python スクリプト集です。
 前提環境（[Git](https://git-scm.com/downloads) / [Git LFS](https://git-lfs.com) / [uv](https://docs.astral.sh/uv/getting-started/installation/)）は、それぞれ公式の手順でインストールしてください。
@@ -48,7 +48,7 @@ reachy-mini-daemon --sim --scene minimal
 リポジトリ直下から、仮想環境を有効化した状態で実行します。
 
 ```sh
-python script/01_move.py
+python python/01_move.py
 ```
 
 | スクリプト | 内容 | 備考 |
@@ -162,7 +162,7 @@ gst-inspect-1.0 webrtcsink   # プラグインが見つかること
 
 SDK は Linux で `PyGObject` を pip でビルドして使います。JetPack 標準の `python3-gi` は Python 3.10 用なので、Python 3.12 の仮想環境からは使えません。手順 1 の `libgirepository1.0-dev` と `libcairo2-dev` を入れたうえで、`uv pip install -e "./reachy_mini[mujoco]"` の中でビルドさせます。
 
-インストール後は、上の「インストール」の追加パッケージ（`soundfile` など）も入れたうえで、`python script/02_gstreamer.py` で全プラグインが ✅ になることを確認します。
+インストール後は、上の「インストール」の追加パッケージ（`soundfile` など）も入れたうえで、`python python/02_gstreamer.py` で全プラグインが ✅ になることを確認します。
 
 ### 4. その他の注意
 

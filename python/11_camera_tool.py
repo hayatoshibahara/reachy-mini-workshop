@@ -1,6 +1,6 @@
-"""ロボットの動き（ダンス・感情）を使った Function Calling。
+"""カメラ画像を使った Function Calling。
 
-使い方: python script/12_move_tool.py [指示]
+使い方: python python/11_camera_tool.py [質問]
 """
 
 import sys
@@ -11,26 +11,26 @@ from common import (
     CAMERA_TOOL,
     LLM_MODEL,
     REACHY_MINI_SYSTEM_PROMPT,
-    build_move_tool,
     get_client,
     respond_with_tools,
     run,
 )
 
-user_input = " ".join(sys.argv[1:]) or "元気な感じで踊ってみて"
+user_input = " ".join(sys.argv[1:]) or "今カメラに何が見えるか教えて"
 client = get_client()
-registry, play_move_tool = build_move_tool()
 
 
 async def main(mini):
     response = client.responses.create(
         model=LLM_MODEL,
         instructions=REACHY_MINI_SYSTEM_PROMPT,
-        tools=[CAMERA_TOOL, play_move_tool],
+        tools=[CAMERA_TOOL],
         input=user_input,
     )
+    if any(item.type == "function_call" for item in response.output):
+        print("カメラ撮影の呼び出しが検出されました。画像を取得して回答に反映します...")
     response = await respond_with_tools(
-        client, mini, response, registry, instructions=REACHY_MINI_SYSTEM_PROMPT
+        client, mini, response, instructions=REACHY_MINI_SYSTEM_PROMPT
     )
     print(response.output_text)
 
