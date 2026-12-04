@@ -1,0 +1,86 @@
+<!--
+  ロボット対ロボットの四目並べの場面（web/duel.html）。Reachy Mini 2 台が、机の上の盤の左右に座る。
+  机、光、床、見た目の設定は connect4.xml（minimal から机の上の物体を除いたもの）と同じ。
+  2 台は、同じ reachy_mini.xml を MuJoCo の <attach>（モデルを接頭辞つきで差し込む仕組み）で 2 回入れる。
+  名前に red/ と yellow/ が付き（red/head、yellow/yaw_body など）、ctrl は red が 0〜8、yellow が 9〜17 になる。
+  見ている人（画面の視点、-y の側）に盤の面を向けたいので、盤（ページが描く。web/duel.js）は x = 0.38、y = 0.05 に、
+  面を -y に向けて立てる。2 台は盤の左右（x = 0.05 と 0.71）に置き、互いの方と見ている人の方の間（斜め 45°）を向かせる（euler はラジアン）。
+  真正面で向かい合わせると、見ている人からは盤が真横になり、駒が見えないため。
+  相手や盤の方は、胴の yaw（±160°）と頭で向く。
+  src/exp/export_web_model.py が web/model/scenes/ に写す。
+-->
+<mujoco model="scene">
+    <asset>
+        <model name="reachy_mini" file="../reachy_mini.xml" />
+    </asset>
+    <!-- 角度はラジアン。connect4.xml は include した reachy_mini.xml の compiler（angle="radian"）で机の euler を読んでいた。
+         <attach> では、その指定がこの場面に及ばないので、ここで同じ指定をする（ないと机が 1.57° しか回らず、立たない） -->
+    <compiler angle="radian" meshdir="../assets" texturedir="../assets" />
+    <!-- 机の geom が使う既定のクラス。connect4.xml は reachy_mini.xml を include して、そこの定義を使っていた。
+         <attach> で入れたロボットの既定は、この場面からは見えないので、同じ定義（reachy_mini.xml の visual と collision）を写す -->
+    <default>
+        <default class="visual">
+            <geom type="mesh" contype="0" conaffinity="0" group="2" />
+        </default>
+        <default class="collision">
+            <geom type="mesh" contype="1" conaffinity="1" group="3" />
+        </default>
+    </default>
+    <option>
+        <flag multiccd="enable"/>
+    </option>
+    <visual>
+        <headlight diffuse="0.6 0.6 0.6" ambient="0.3 0.3 0.3" specular="0 0 0" />
+        <rgba haze="0.15 0.25 0.35 1" />
+        <global azimuth="160" elevation="-20" offwidth="1280" offheight="720"/>
+    </visual>
+    <asset>
+        <texture type="skybox" builtin="gradient" rgb1="0.3 0.5 0.7" rgb2="0 0 0" width="512"
+            height="3072" />
+        <texture type="2d" name="groundplane" builtin="checker" mark="edge" rgb1="0.2 0.3 0.4"
+            rgb2="0.1 0.2 0.3"
+            markrgb="0.8 0.8 0.8" width="300" height="300" />
+        <material name="groundplane" texture="groundplane" texuniform="true" texrepeat="5 5"
+            reflectance="0.2" />
+
+        <!-- TABLE（minimal.xml と同じ） -->
+        <texture type="2d" name="wooden_table_02_diff"
+            file="wooden_table_02_1k.blend/textures/wooden_table_02_diff_1k.png" />
+        <material name="wooden_table_02_material"
+            texture="wooden_table_02_diff"
+            rgba="1 1 1 1"
+            shininess="0.2"
+            specular="0.1"
+            reflectance="0.05" />
+        <mesh name="wooden_table_02_mesh" file="wooden_table_02_1k.blend/wooden_table_02_1k.obj"
+            scale="1 1 1" />
+    </asset>
+
+    <worldbody>
+        <frame name="red_base" pos="0.05 0.1 0" euler="0 0 -0.785398">
+            <attach model="reachy_mini" body="body_foot_3dprint" prefix="red/" />
+        </frame>
+        <frame name="yellow_base" pos="0.71 0.1 0" euler="0 0 -2.356194">
+            <attach model="reachy_mini" body="body_foot_3dprint" prefix="yellow/" />
+        </frame>
+        <light pos="-0.5 0 3.5" dir="0 0 -1" directional="true" />
+        <geom name="floor" size="0 0 0.05" pos="0 0 -0.8" type="plane" material="groundplane" />
+
+        <body name="table" pos="0.35 0 -0.8" euler="1.57 0 0">
+            <geom name="table_geom"
+                class="visual"
+                type="mesh"
+                mesh="wooden_table_02_mesh"
+                material="wooden_table_02_material"
+                mass="1.0"
+                friction="0.8 0.4 0.1" />
+            <geom class="collision"
+                name="table_top_collision"
+                type="box"
+                size="0.56 0.03 0.35"
+                pos="0 0.77 0"
+                friction="1.0 1 1"
+            />
+        </body>
+    </worldbody>
+</mujoco>

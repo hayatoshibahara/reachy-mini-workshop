@@ -1,0 +1,246 @@
+<!doctype html>
+<!--
+  Reachy Mini のシミュレーション（ブラウザーの中で完結する版）。
+  MuJoCo の公式の WebAssembly 版（@mujoco/mujoco）で物理を回し、three.js で描く。
+  形は MuJoCo の公式のデモ（google-deepmind/mujoco の wasm/demo_app、4.0.1）に倣う。
+  ビルドの道具を使わないよう、ライブラリは importmap で CDN から版を固定して読む。
+-->
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Reachy Mini シミュレーター</title>
+    <style>
+      :root {
+        --bg: #f6f7f9;
+        --panel: rgba(255, 255, 255, 0.92);
+        --text: #1d2330;
+        --muted: #5b6475;
+        --accent: #e8a317;
+        --warn: #b42318;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #11141a;
+          --panel: rgba(28, 32, 40, 0.92);
+          --text: #e7eaf0;
+          --muted: #9aa3b5;
+          --warn: #ff8a80;
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+        font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; }
+      #view { position: fixed; inset: 0; }
+      /* 上部のバー: API キー、会話のボタン、設定のアイコン */
+      #topbar { position: fixed; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 8px;
+        padding: 10px 16px; background: var(--panel); box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12); font-size: 13px; z-index: 1; }
+      #topbar .title { font-weight: 600; white-space: nowrap; }
+      #api-key { flex: 0 1 340px; min-width: 0; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--muted);
+        background: transparent; color: var(--text); font: inherit; }
+      #live-status { flex: 1; min-width: 0; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      #live-status.warn { color: var(--warn); }
+      button.primary { background: var(--accent); border-color: var(--accent); color: #1d2330; font-weight: 600; }
+      button.icon { padding: 6px; line-height: 0; border: none; }
+      button.icon svg { width: 22px; height: 22px; }
+      #panel { position: fixed; top: 72px; left: 16px; width: min(320px, calc(100vw - 32px));
+        max-height: calc(100vh - 88px); overflow-y: auto; padding: 14px 16px; border-radius: 12px;
+        background: var(--panel); box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15); font-size: 13px; }
+      h1 { font-size: 15px; margin: 0 0 4px; }
+      p.note { margin: 0 0 10px; color: var(--muted); line-height: 1.5; }
+      /* fieldset は既定で中身の最小幅まで広がり、長い選択肢でパネルからはみ出すので 0 にする */
+      fieldset { border: none; padding: 0; margin: 10px 0 0; min-width: 0; }
+      legend { font-weight: 600; margin-bottom: 4px; }
+      label { display: grid; grid-template-columns: 80px 1fr 44px; align-items: center; gap: 6px; margin: 2px 0; }
+      input[type="range"] { width: 100%; accent-color: var(--accent); }
+      output { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+      .buttons { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+      button { padding: 6px 12px; border-radius: 8px; border: 1px solid var(--muted); background: transparent;
+        color: var(--text); cursor: pointer; font: inherit; }
+      .move { display: flex; gap: 6px; margin-top: 6px; }
+      .move select { flex: 1; min-width: 0; padding: 4px; border-radius: 6px; font: inherit; }
+      .move button { white-space: nowrap; }
+      p.desc { margin: 4px 0 0; color: var(--muted); font-size: 12px; line-height: 1.4; min-height: 1.4em; }
+      /* 右の列: 会話の書き起こし、四目並べ、カメラ・マイクを上から積む（重ならないよう、まとめてスクロールする） */
+      #side { position: fixed; top: 72px; right: 16px; bottom: 16px; width: min(340px, calc(100vw - 32px));
+        display: flex; flex-direction: column; gap: 12px; overflow-y: auto; pointer-events: none; }
+      #side > * { pointer-events: auto; flex: none; }
+      .card { padding: 12px 14px; border-radius: 12px; background: var(--panel);
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15); font-size: 13px; }
+
+      /* 四目並べの 2D の盤 */
+      #c4-board { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; padding: 6px; border-radius: 10px;
+        background: #2456c9; }
+      .c4-cell { aspect-ratio: 1; padding: 0; border: none; border-radius: 50%; cursor: pointer;
+        background: var(--disc, transparent); box-shadow: inset 0 0 0 999px rgba(255, 255, 255, 0.9); }
+      .c4-cell.filled { box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.2); }
+      .c4-cell.win { outline: 3px solid #fff; outline-offset: -3px; }
+      .c4-cell:disabled { cursor: default; }
+      .c4-cell:not(:disabled):hover { box-shadow: inset 0 0 0 999px rgba(255, 255, 255, 0.7); }
+      @media (prefers-color-scheme: dark) { .c4-cell { box-shadow: inset 0 0 0 999px rgba(20, 24, 32, 0.9); } }
+      #game[hidden] { display: none; }
+      #c4-status { margin: 8px 0 0; color: var(--muted); min-height: 1.4em; }
+      #media .row { display: flex; gap: 6px; align-items: center; margin-top: 6px; }
+      #media select { flex: 1; min-width: 0; padding: 4px; border-radius: 6px; font: inherit; }
+      #camera-preview:not(:empty) { margin-top: 8px; }
+      #camera-preview canvas, #camera-preview video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 8px;
+        background: #000; object-fit: cover; }
+      meter { flex: 1; height: 12px; }
+      /* 会話の書き起こし */
+      #conversation-log { max-height: 26vh; overflow-y: auto; line-height: 1.5; }
+      /* 書き起こしがまだないときは、会話の枠ごと隠す */
+      #conversation:has(#conversation-log:empty) { display: none; }
+      /* 折りたためる枠: 見出しの右の ▼ で、見出しだけにする */
+      .panel-head { display: flex; align-items: center; gap: 8px; }
+      .panel-head h1 { flex: 1; margin: 0; }
+      button.collapse { padding: 2px 6px; border: none; font-size: 12px; line-height: 1; color: var(--muted); }
+      /* 枠ごとの display の指定（#media .row など、id つきで強い）より優先する */
+      [data-collapsible].collapsed > :not(.panel-head) { display: none !important; }
+      [data-collapsible]:not(.collapsed) > .panel-head { margin-bottom: 6px; }
+      #conversation p { margin: 0 0 4px; }
+      #conversation .speaker { font-weight: 600; }
+      #conversation .note { color: var(--muted); font-size: 12px; }
+      /* 設定のモーダルダイアログ */
+      dialog { width: min(560px, calc(100vw - 32px)); border: none; border-radius: 12px; padding: 18px 20px;
+        background: var(--bg); color: var(--text); box-shadow: 0 8px 40px rgba(0, 0, 0, 0.35); font-size: 13px; }
+      dialog::backdrop { background: rgba(0, 0, 0, 0.4); }
+      dialog h2 { font-size: 16px; margin: 0 0 12px; }
+      dialog label.block { display: block; font-weight: 600; margin: 12px 0 4px; }
+      dialog textarea { width: 100%; min-height: 220px; padding: 8px; border-radius: 8px; border: 1px solid var(--muted);
+        background: transparent; color: var(--text); font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; resize: vertical; }
+      dialog select { width: 100%; padding: 6px; border-radius: 6px; font: inherit; }
+      dialog .actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; flex-wrap: wrap; }
+      dialog .actions .spacer { flex: 1; }
+      @media (max-width: 720px) {
+        #side { position: static; width: auto; margin: 16px; overflow: visible; }
+        #topbar { flex-wrap: wrap; }
+        #topbar .title { display: none; }
+        #live-status { flex-basis: 100%; order: 10; }
+      }
+      #status { margin-top: 10px; min-height: 1.4em; color: var(--muted); }
+      #status.warn { color: var(--warn); }
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/",
+          "@mujoco/mujoco": "https://cdn.jsdelivr.net/npm/@mujoco/mujoco@4.0.1/mujoco.js"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="view"></div>
+    <div id="topbar">
+      <span class="title">Reachy Mini シミュレーター</span>
+      <!-- ブラウザーに保存しない（ページを開き直すと消える）。サーバーを通って OpenAI に渡るだけ -->
+      <input id="api-key" type="password" autocomplete="off" spellcheck="false"
+        placeholder="OpenAI API キー（空欄ならサーバーのキー）" aria-label="OpenAI API キー" />
+      <button id="live-toggle" class="primary">会話を始める</button>
+      <span id="live-status"></span>
+      <button id="settings-open" class="icon" aria-label="設定" title="設定">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3" />
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+        </svg>
+      </button>
+    </div>
+
+    <dialog id="settings">
+      <form method="dialog">
+        <h2>設定</h2>
+        <label class="block" for="system-prompt">システムプロンプト（会話のモデルへの指示）</label>
+        <textarea id="system-prompt" spellcheck="false"></textarea>
+        <p class="note">次に会話を始めたときから使います（会話の途中では変えられません）。空欄なら既定を使います。カメラと動きのツールの使い方は、裏側のモデルへの指示（サーバー）にあります。</p>
+        <label class="block" for="scene-select">場面</label>
+        <!-- 選択肢は settings.js の SCENE_CHOICES が入れる（duel.html と同じものを出すため） -->
+        <select id="scene-select"></select>
+        <p class="note">場面を変えると、ページを読み込み直します（会話は終わります）。</p>
+        <div class="actions">
+          <button type="button" id="settings-default">既定に戻す</button>
+          <span class="spacer"></span>
+          <button value="cancel" formnovalidate>キャンセル</button>
+          <button value="save" class="primary">保存</button>
+        </div>
+      </form>
+    </dialog>
+    <div id="panel" data-collapsible>
+      <div class="panel-head"><h1>ロボットの操作</h1></div>
+      <p class="note">頭の姿勢をスライダーで動かせます。会話は上のバーから、場面とシステムプロンプトは右上の設定から変えられます。ドラッグで視点を回し、Shift（Ctrl、Mac は ⌘ でも）を押しながらドラッグか右ドラッグで視点を動かし、ホイールで拡大します。コンソールの <code>reachy</code> からも動かせます。</p>
+
+      <fieldset>
+        <legend>頭の位置（mm）</legend>
+        <label>x（前後）<input type="range" data-key="x" min="-20" max="20" step="1" value="0" /><output></output></label>
+        <label>y（左右）<input type="range" data-key="y" min="-20" max="20" step="1" value="0" /><output></output></label>
+        <label>z（上下）<input type="range" data-key="z" min="-20" max="20" step="1" value="0" /><output></output></label>
+      </fieldset>
+      <fieldset>
+        <legend>頭の向き（度）</legend>
+        <label>roll（傾け）<input type="range" data-key="roll" min="-40" max="40" step="1" value="0" /><output></output></label>
+        <label>pitch（うなずき）<input type="range" data-key="pitch" min="-40" max="40" step="1" value="0" /><output></output></label>
+        <label>yaw（首振り）<input type="range" data-key="yaw" min="-180" max="180" step="1" value="0" /><output></output></label>
+      </fieldset>
+      <fieldset>
+        <legend>胴とアンテナ（度）</legend>
+        <label>胴の yaw<input type="range" data-key="bodyYaw" min="-160" max="160" step="1" value="0" /><output></output></label>
+        <label>右アンテナ<input type="range" data-key="rightAntenna" min="-180" max="180" step="1" value="-10" /><output></output></label>
+        <label>左アンテナ<input type="range" data-key="leftAntenna" min="-180" max="180" step="1" value="10" /><output></output></label>
+      </fieldset>
+
+      <div class="buttons">
+        <button id="wake-up">起動</button>
+        <button id="goto-sleep">停止</button>
+        <button id="reset">初期の姿勢に戻す</button>
+      </div>
+      <p class="note">起動と停止は、公式の daemon と同じ動きと音（wake_up / goto_sleep）です。開いた直後の起動は、ブラウザーの自動再生の制限で音が鳴らないことがあります。</p>
+
+      <fieldset>
+        <legend>ダンス・エモーション</legend>
+        <div class="move">
+          <select id="dances-select" aria-label="ダンス"></select>
+          <button id="dances-play">再生</button>
+        </div>
+        <p class="desc" id="dances-desc"></p>
+        <div class="move">
+          <select id="emotions-select" aria-label="エモーション"></select>
+          <button id="emotions-play">再生</button>
+        </div>
+        <p class="desc" id="emotions-desc"></p>
+        <div class="buttons"><button id="move-stop">再生を止める</button></div>
+        <p class="note">エモーションには音があります。音量に気をつけてください。</p>
+      </fieldset>
+      <div id="status">読み込み中…</div>
+    </div>
+    <div id="side">
+    <div id="conversation" class="card" data-collapsible>
+      <div class="panel-head"><h1>会話</h1></div>
+      <div id="conversation-log" aria-live="polite"></div>
+    </div>
+    <!-- 四目並べの場面（?scene=connect4）のときだけ出す（main.js） -->
+    <div id="game" class="card" data-collapsible hidden>
+      <div class="panel-head"><h1>四目並べ</h1></div>
+      <p class="note">あなたが赤で先手です。列をクリックして置きます。Reachy Mini（黄）は考えて置き、会話中なら置いた列と考えを話します。</p>
+      <div id="c4-board" role="grid" aria-label="四目並べの盤"></div>
+      <p id="c4-status"></p>
+      <div class="buttons"><button id="c4-reset">新しい対局</button></div>
+    </div>
+    <div id="media" class="card" data-collapsible>
+      <div class="panel-head"><h1>カメラ・マイク</h1></div>
+      <div class="row">
+        <select id="camera-source" aria-label="カメラ">
+          <option value="none">カメラ: なし</option>
+          <option value="robot">Reachy Mini のカメラ（シミュレーション）</option>
+          <option value="webcam">Web カメラ</option>
+        </select>
+      </div>
+      <div id="camera-preview"></div>
+      <div class="row">
+        <button id="mic-toggle">マイクを使う</button>
+        <meter id="mic-meter" min="0" max="1" value="0" aria-label="マイクの音量"></meter>
+      </div>
+    </div>
+    </div>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>
