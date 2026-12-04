@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>Reachy Mini ワークショップ（TypeScript 版）</title>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 0; padding: 16px; background: #f6f7f9; color: #1f2328; }
+      h1 { font-size: 20px; margin: 0 0 12px; }
+      main { display: grid; grid-template-columns: 340px 1fr; gap: 16px; }
+      section { background: #fff; border: 1px solid #d0d7de; border-radius: 8px; padding: 12px; }
+      button { font: inherit; padding: 6px 10px; margin: 2px 0; width: 100%; text-align: left; cursor: pointer; }
+      button:disabled { cursor: default; }
+      label { display: block; font-size: 13px; margin: 8px 0 4px; color: #57606a; }
+      input { font: inherit; width: 100%; box-sizing: border-box; padding: 6px; }
+      #status { font-weight: 600; margin-bottom: 8px; }
+      #stop { text-align: center; background: #ffebe9; }
+      #log { white-space: pre-wrap; font-family: ui-monospace, monospace; font-size: 13px; height: 360px; overflow: auto; background: #0d1117; color: #e6edf3; padding: 8px; border-radius: 6px; margin: 0; }
+      .media { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+      video, #image { width: 100%; aspect-ratio: 16 / 9; object-fit: contain; background: #000; border-radius: 6px; }
+      #downloads a { display: inline-block; margin-right: 12px; font-size: 13px; }
+    </style>
+  </head>
+  <body>
+    <h1>Reachy Mini ワークショップ（TypeScript 版）</h1>
+    <main>
+      <section>
+        <div id="status">未接続</div>
+        <button id="connect">ロボットにつなぐ</button>
+        <label for="input">入力（Python 版のコマンドライン引数。空ならデモの既定の文）</label>
+        <input id="input" placeholder="例: アヒルを見て" />
+        <button id="stop" disabled>■ 停止（Python 版の Ctrl+C）</button>
+        <hr />
+        <div id="demos"></div>
+      </section>
+      <section>
+        <div class="media">
+          <video id="video" autoplay muted playsinline title="ロボットのカメラ"></video>
+          <img id="image" alt="" title="デモが表示する画像（撮影した画像など）" />
+        </div>
+        <div id="downloads"></div>
+        <pre id="log"></pre>
+      </section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

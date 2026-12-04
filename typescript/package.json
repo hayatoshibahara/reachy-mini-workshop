@@ -1,0 +1,19 @@
+{
+  "name": "reachy-mini-workshop-typescript",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@mediapipe/tasks-vision": "^1.3.0",
+    "@pollen-robotics/reachy-mini-sdk": "1.15.1",
+    "@ricky0123/vad-web": "^0.0.31"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1"
+  }
+}
