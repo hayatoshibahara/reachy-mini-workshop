@@ -1,5 +1,10 @@
 """音声・カメラデバイスの確認と、音量の設定。"""
 
+import gi
+
+gi.require_version("Gst", "1.0")
+from gi.repository import Gst
+
 from reachy_mini.daemon.app.routers.volume_control import get_volume_control
 from reachy_mini.media.camera_constants import (
     ArducamSpecs,
@@ -12,6 +17,9 @@ from reachy_mini.media.device_detection import (
     get_video_device,
     gst_monitor_devices,
 )
+
+# gst_monitor_devices は GStreamer を初期化しないので、先に初期化しておく
+Gst.init(None)
 
 for title, device_class in [
     ("入力音声デバイス（audio source）", "Audio/Source"),
