@@ -1,0 +1,84 @@
+# reachy-mini-workshop の開発コンテナ。各機で1つだけ常駐させる（~/madsoft/.devcontainer と同じ方式）。
+# ホストの docker CLI が rootless daemon を指している前提（README.md）。
+#
+#   cd ~/reachy-mini-workshop/.devcontainer && docker compose up -d --build
+#
+# 手元からは、ホストに Remote-SSH で入り、VS Code の Dev Containers でこのコンテナを開く（devcontainer.json）。
+# madsoft などのコンテナと同じ機で並べて動かしてよい（名前・volume はすべて別）
+
+# プロジェクト名。既定ではディレクトリ名（.devcontainer）になり、他のリポジトリと衝突するため固定する。
+# Dev Containers はこのプロジェクト名とサービス名で既存のコンテナを探す（devcontainer.json）
+name: reachy-mini-workshop
+
+services:
+  dev:
+    build:
+      context: .
+    image: reachy-mini-workshop-dev
+    container_name: reachy-mini-workshop
+    # PC の起動と同時に起動する。手で止めた（docker compose stop）ときだけ上がらない
+    restart: unless-stopped
+    # コンテナを動かし続けるだけのコマンド。VS Code や docker exec で入って作業する（Dev Containers の公式の compose の例と同じ）
+    command: sleep infinity
+    # PID 1 を tini にする。sleep はゾンビプロセスを回収しないため（tmux のサーバーなど、親が先に終わったプロセスは PID 1 の子になる）
+    init: true
+    # GPU。MuJoCo の描画（EGL）と torch に使う。rootless ではホストの /etc/nvidia-container-runtime/config.toml に
+    # [nvidia-container-cli] no-cgroups = true が要る（madsoft と同じ設定。設定済みの機ではそのまま動く）。
+    # CDI（nvidia.com/gpu=all）は、rootless の daemon からホストの /var/run/cdi が見えず失敗するので使わない
+    gpus: all
+    # GStreamer の unixfdsink / unixfdsrc（デーモンとスクリプトの間のメディアの受け渡し）や torch が共有メモリを使う。既定の 64MB では足りない
+    shm_size: 2gb
+    # docker exec で始まるプロセス（VS Code のサーバー、端末、tmux）にも入る
+    environment:
+      NVIDIA_VISIBLE_DEVICES: all
+      # graphics: OpenGL / EGL のドライバ。ないと MuJoCo の描画が CPU（Mesa の llvmpipe）で動く
+      NVIDIA_DRIVER_CAPABILITIES: compute,utility,graphics
+      # MuJoCo のオフスクリーン描画（シミュレータのカメラ）を、ディスプレイなしで GPU に描く
+      MUJOCO_GL: egl
+      # ~/.claude.json は単体のファイルで volume に載せられない。
+      # CLAUDE_CONFIG_DIR を指定すると .claude.json もこのディレクトリの中に作られ、volume に残る
+      CLAUDE_CONFIG_DIR: /root/.claude
+      HF_HOME: /root/.cache/huggingface
+      UV_CACHE_DIR: /root/.cache/uv
+      # uv のキャッシュ（named volume）と .reachy_mini_env（バインドマウント）は別のファイルシステムでハードリンクできないため
+      UV_LINK_MODE: copy
+    volumes:
+      # リポジトリ。rootless docker では、コンテナの root がホストのログインユーザーに対応するので、root のまま書ける
+      - type: bind
+        source: ..
+        target: /workspaces/reachy-mini-workshop
+      # git の user.name などの設定。Dev Containers を通さず docker exec で入ったときにも効くよう、マウントする。
+      # ホストにファイルがないと空のディレクトリが作られるので、作らせずに起動を失敗させる
+      - type: bind
+        source: ${HOME}/.gitconfig
+        target: /root/.gitconfig
+        read_only: true
+        bind:
+          create_host_path: false
+      # 認証情報。コンテナを作ったあと一度ログインすれば、作り直しても引き継がれる。
+      # ホストの ~/.claude などをバインドマウントしないのは、他のコンテナと会話履歴が混ざり肥大化するため
+      - claude:/root/.claude
+      - codex:/root/.codex
+      # VS Code のサーバーと、コンテナの側に入れた拡張機能（devcontainer.json の extensions など）。作り直しても入れ直さずに済むようにする
+      - vscode-server:/root/.vscode-server
+      # キャッシュ。中身は版や sha256 で決まるものだけ
+      #   huggingface: SDK の顔検出のモデル（13_face_follow.py）など
+      #   torch: Silero VAD（torch.hub。10_vad.py、16_conversation.py）
+      - huggingface:/root/.cache/huggingface
+      - torch:/root/.cache/torch
+      - uv:/root/.cache/uv
+
+# 名前を固定する。指定しないと compose がプロジェクト名を前に付ける（reachy-mini-workshop_claude など）
+volumes:
+  claude:
+    name: reachy-mini-workshop-claude
+  codex:
+    name: reachy-mini-workshop-codex
+  vscode-server:
+    name: reachy-mini-workshop-vscode-server
+  huggingface:
+    name: reachy-mini-workshop-huggingface
+  torch:
+    name: reachy-mini-workshop-torch
+  uv:
+    name: reachy-mini-workshop-uv

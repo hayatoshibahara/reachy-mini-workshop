@@ -9,8 +9,7 @@ LLM が答える位置はずれることがあるので、向いたあとにも�
 使い方: python script/14_look_at_object.py [指示]   （指示を省略すると、入力を待つ）
   例: python script/14_look_at_object.py アヒルを見て
 
-シミュレータのカメラを使うので、ローカルでは mjpython でシミュレータを（--headless なしで）起動しておく。
-Codespaces では README の手順で REACHY_MINI_CAMERA=sim にして起動し直す。
+シミュレータのカメラを使うので、シミュレータを --headless なしで起動しておく（macOS は mjpython で起動する）。
 """
 
 import base64

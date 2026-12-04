@@ -1,22 +1,30 @@
 {
-  "name": "Reachy Mini Workshop",
-  // GHCR に公開するまではローカルでビルドする
-  "build": { "dockerfile": "Dockerfile" },
-  "remoteUser": "vscode",
-  "hostRequirements": { "cpus": 4, "memory": "16gb" },
-  "forwardPorts": [8080, 8000],
-  "portsAttributes": {
-    "8080": { "label": "Simulator Viewer", "onAutoForward": "openBrowser" },
-    "8000": { "label": "Reachy Mini daemon", "onAutoForward": "silent" }
-  },
-  "secrets": {
-    "OPENAI_API_KEY": { "description": "OpenAI API キー（07〜09, 11, 12, 14, 16, 17 で使用）" }
-  },
-  "postStartCommand": "bash .devcontainer/start.sh",
+  // VS Code（Dev Containers）から、常駐している開発コンテナ（compose.yaml の dev）に入るための設定。
+  // コンテナの中身（イメージ、GPU、volume、環境変数）は compose.yaml に一か所で書き、ここには VS Code 側のことだけを書く。
+  //
+  // compose.yaml の最上位の name: reachy-mini-workshop がプロジェクト名になる。Dev Containers は既存のコンテナを
+  // compose のプロジェクトとサービスのラベルで探すので、ホストで docker compose up -d したコンテナにそのままつながる
+  "name": "reachy-mini-workshop",
+  "dockerComposeFile": "compose.yaml",
+  "service": "dev",
+  // パスは compose.yaml のバインドマウントの target と同じ
+  "workspaceFolder": "/workspaces/reachy-mini-workshop",
+  // VS Code を閉じてもコンテナを止めない（compose の既定は stopCompose）。
+  // 常駐させ、tmux のセッションとその中で回している処理（シミュレータのデーモンなど）を残すため
+  "shutdownAction": "none",
   "customizations": {
     "vscode": {
-      "extensions": ["ms-python.python", "ms-toolsai.jupyter"],
-      "settings": { "python.defaultInterpreterPath": "/opt/venv/bin/python" }
+      "extensions": [
+        "anthropic.claude-code",
+        "openai.chatgpt",
+        "ms-python.python",
+        "ms-python.vscode-pylance",
+        "charliermarsh.ruff",
+        // slides/workshop.md のプレビュー
+        "marp-team.marp-vscode"
+      ]
     }
-  }
+  },
+  // コンテナを作ったあと、最初に VS Code でつないだときに1回だけ走る。GPU と各ツールが使えることを表示する
+  "postCreateCommand": "nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv,noheader && gst-inspect-1.0 --version | head -1 && gst-inspect-1.0 webrtcsink > /dev/null && echo 'webrtcsink: OK' && node --version && python3 --version && uv --version && claude --version && codex --version && tmux -V"
 }

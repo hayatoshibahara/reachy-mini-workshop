@@ -7,7 +7,7 @@ PC のカメラ（Web カメラ）を直接開き、SDK の顔検出（YuNet）�
 使い方: python script/13_face_follow.py   （Ctrl+C で終了）
 macOS では、初回に「ターミナル（または VS Code）がカメラにアクセスしようとしています」と出るので許可する。
 
-参考: 実機や Codespaces（ブラウザのカメラをロボットのカメラとして使う設定）では、
+参考: 実機では、
 ロボットのカメラに顔が映るので、デーモン側の顔トラッキング mini.start_head_tracking() でも同じことができる。
 """
 

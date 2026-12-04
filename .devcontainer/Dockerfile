@@ -1,13 +1,15 @@
-# Reachy Mini ワークショップ用の devcontainer イメージ
-# GStreamer + WebRTC プラグイン（gst-plugins-rs）と Python 環境を焼き込み、
-# Codespaces の起動時にビルドしなくて済むようにする。
+# syntax=docker/dockerfile:1
+# reachy-mini-workshop の開発コンテナ。スクリプトとスライドの作業、シミュレータでの動作確認をこのコンテナで行う。
+# ~/hayatoshibahara-website/.devcontainer/Dockerfile（~/madsoft/.devcontainer を最小限に絞ったもの）を元にしている。
+#
+# 参加者は macOS / Windows の手元の PC で進める（README.md）。このコンテナは主催者がホストで使うためのもので、
+# Linux で SDK を動かすのに要るもの（GStreamer、WebRTC のプラグイン、PyGObject のビルドに要るもの）を足している。
+# GPU のドライバ側のライブラリ（EGL を含む）は、NVIDIA Container Toolkit がホストから入れる（compose.yaml）
 
-ARG UBUNTU_IMAGE=ubuntu:24.04
-# Codespaces 用の一般ユーザー（vscode）入りの Ubuntu 24.04
-ARG DEVCONTAINER_IMAGE=mcr.microsoft.com/devcontainers/base:noble
-
-# ---- WebRTC プラグインのビルド（Rust）-------------------------------------
-FROM ${UBUNTU_IMAGE} AS gst-plugins-rs
+# ---- WebRTC のプラグイン（gst-plugins-rs）のビルド --------------------------------
+# Linux では webrtcsink / webrtcbin 系のプラグインが apt で入らないので、Rust でビルドする。
+# 手順は SDK の文書（reachy_mini/docs/source/SDK/gstreamer-installation.md）のまま
+FROM ubuntu:24.04 AS gst-plugins-rs
 
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
         build-essential ca-certificates curl git pkg-config libssl-dev \
@@ -18,48 +20,95 @@ RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --pr
 ENV PATH=/root/.cargo/bin:$PATH
 RUN cargo install cargo-c --locked
 
-# 0.14.5 は webrtcsink のデッドロック修正を含む（SDK の GStreamer 手順に合わせる）
+# 0.14.5 は webrtcsink のデッドロック修正を含む（SDK の文書と同じ版）
 ARG GST_PLUGINS_RS_VERSION=0.14.5
 RUN git clone --depth 1 --branch ${GST_PLUGINS_RS_VERSION} \
         https://gitlab.freedesktop.org/gstreamer/gst-plugins-rs.git /src
 WORKDIR /src
-# libdir を固定し、アーキテクチャ（x86_64 / aarch64）に依存しないパスにする
+# libdir を固定し、アーキテクチャ（x86_64-linux-gnu など）の付かないパスにする
 RUN cargo cinstall -p gst-plugin-webrtc --release \
         --prefix=/opt/gst-plugins-rs --libdir=/opt/gst-plugins-rs/lib
 
-# ---- 実行環境 --------------------------------------------------------------
-FROM ${DEVCONTAINER_IMAGE}
+# ---- 開発コンテナ ----------------------------------------------------------------
+FROM ubuntu:24.04
 
-RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-        ca-certificates curl git git-lfs sudo \
-        build-essential pkg-config libgirepository1.0-dev libcairo2-dev \
-        gstreamer1.0-tools gstreamer1.0-plugins-base gstreamer1.0-plugins-good \
-        gstreamer1.0-plugins-bad gstreamer1.0-nice gstreamer1.0-alsa gstreamer1.0-pulseaudio \
-        gir1.2-gstreamer-1.0 gir1.2-gst-plugins-base-1.0 gir1.2-gst-plugins-bad-1.0 \
-        libnice10 libssl3 libportaudio2 alsa-utils libasound2-plugins \
-        libegl1 libgl1 libgl1-mesa-dri libglfw3 xvfb xauth \
-        pulseaudio \
+ENV DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        ca-certificates \
+        curl \
+        git \
+        # asset/ などの大きなファイル（README.md の前提環境と同じ）
+        git-lfs \
+        # git の SSH リモート用。鍵は手元の SSH エージェントを使う（Dev Containers がコンテナに転送する）
+        openssh-client \
+        # 端末のセッションを、VS Code を閉じたり接続が切れたりしても残すため
+        tmux \
+        wget \
+        build-essential \
+    && rm -rf /var/lib/apt/lists/*
+
+# GStreamer と、PyGObject（SDK が Linux で使う。pip / uv がソースからビルドする）のビルドに要るもの。
+# 一覧は SDK の文書（GStreamer のインストール、Ubuntu/Debian 向け）に、gst-inspect-1.0 などの道具を足したもの。
+# Ubuntu 24.04 の GStreamer は 1.24 で、SDK が求める版を満たす
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        libgstreamer-plugins-bad1.0-dev \
+        libgstreamer-plugins-base1.0-dev \
+        libgstreamer1.0-dev \
+        libglib2.0-dev \
+        libssl-dev \
+        libgirepository1.0-dev \
+        libcairo2-dev \
+        libportaudio2 \
+        libnice10 \
+        gstreamer1.0-tools \
+        gstreamer1.0-plugins-base \
+        gstreamer1.0-plugins-good \
+        gstreamer1.0-plugins-bad \
+        gstreamer1.0-alsa \
+        gstreamer1.0-nice \
+        alsa-utils \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=gst-plugins-rs /opt/gst-plugins-rs /opt/gst-plugins-rs
 ENV GST_PLUGIN_PATH=/opt/gst-plugins-rs/lib
 
-# Python 3.12 の仮想環境に SDK と追加パッケージを入れる
-COPY --from=ghcr.io/astral-sh/uv:0.12.10 /uv /uvx /usr/local/bin/
-# ベースイメージのシステム Python は開発用ヘッダーがなく PyGObject をビルドできないため、uv 管理の Python を使う
-ENV UV_PYTHON_INSTALL_DIR=/opt/python \
-    UV_PYTHON_PREFERENCE=only-managed \
-    VIRTUAL_ENV=/opt/venv \
-    PATH=/opt/venv/bin:$PATH
-RUN uv venv /opt/venv --seed --python 3.12
+# MuJoCo の描画。シミュレータのカメラ（mujoco.Renderer）は MUJOCO_GL=egl で GPU に描く（compose.yaml）。
+# デーモンを --headless なしで動かすと MuJoCo のウィンドウ（GLFW）を開くので、Xvfb の上で動かす（README.md）
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        libegl1 \
+        libgl1 \
+        libglfw3 \
+        xvfb \
+        xauth \
+    && rm -rf /var/lib/apt/lists/*
 
-# reachy_mini サブモジュールのタグと揃える
-ARG REACHY_MINI_VERSION=1.14.0
-RUN uv pip install "reachy-mini[mujoco]==${REACHY_MINI_VERSION}" \
-        soundfile python-dotenv openai pillow ipykernel aiohttp \
-    && uv pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu \
-    && chown -R vscode:vscode /opt/venv
+# Google Chrome と日本語・絵文字のフォント: Marp でスライド（slides/workshop.md）を PDF や画像に書き出すため。
+# Ubuntu 24.04 の chromium は snap 版で、コンテナでは動かないので、公式の .deb を入れる
+RUN wget -q https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb -O /tmp/chrome.deb \
+    && apt-get update && apt-get install -y --no-install-recommends \
+        /tmp/chrome.deb \
+        fonts-noto-cjk \
+        fonts-noto-color-emoji \
+    && rm -rf /tmp/chrome.deb /var/lib/apt/lists/*
 
-# デーモンは既定で --headless で動かし、カメラ映像はビューア（viewer/media_bridge.py）が
-# ブラウザから受け取って UDP 5005 に流す。シミュレータのカメラを使う設定（REACHY_MINI_CAMERA=sim）
-# では、--headless だとカメラが動かないため Xvfb 上でビューア付きで動かす。描画は Mesa の llvmpipe。
+# mise: Node と Python、uv の版を一元管理する。
+# スクリプト用の仮想環境（.reachy_mini_env）は、参加者と同じ手順（script/README.md）で uv が作る
+ENV PATH=/root/.local/bin:/root/.local/share/mise/shims:$PATH
+RUN curl -fsSL https://mise.run | sh
+RUN mise use --global node@24 python@3.12 uv@latest
+
+# pnpm と AI CLI
+ENV PNPM_HOME="/usr/local/pnpm"
+ENV PATH="$PNPM_HOME/bin:$PATH"
+RUN wget -qO- https://get.pnpm.io/install.sh | env ENV="$HOME/.bashrc" SHELL="$(which bash)" bash -
+RUN pnpm install --global @openai/codex \
+    && pnpm install --global --allow-build=@anthropic-ai/claude-code @anthropic-ai/claude-code \
+    && pnpm store prune \
+    && mkdir --parents /root/.codex /root/.claude
+
+# パスは devcontainer の慣例（/workspaces/<フォルダ名>）。compose.yaml のバインドマウントの target と同じ
+WORKDIR /workspaces/reachy-mini-workshop
+
+# tmux のホイールで履歴を遡れるようにする。各人が ~/.tmux.conf で上書きできるよう /etc に置く
+RUN echo 'set -g mouse on' > /etc/tmux.conf
