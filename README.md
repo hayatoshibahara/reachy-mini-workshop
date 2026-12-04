@@ -1,59 +1,144 @@
 # Reachy Mini ワークショップ
 
-## 概要
+Reachy Mini SDK と OpenAI API を使い、「見て・聞いて・話して・動く」ロボットをシミュレータ（と実機）で作るワークショップの資料です。
 
-Reachy Mini SDK と OpenAI API を使い、シンプルなカスケード型パイプラインをシミュレータ上で構築するワークショップの資料です。
+自分の PC にこのリポジトリをクローンし、このディレクトリで **Claude Code** か **Codex** を起動して、エージェントと一緒に実験を進めます。
 
 ## 資料
 
-- [スライド（PDF）](slides/workshop.pdf)
-- [スライドの原稿](slides/workshop.md)（Marp）
+- [スライド（Web）](https://hayatoshibahara.github.io/reachy-mini-workshop/) / [PDF](https://hayatoshibahara.github.io/reachy-mini-workshop/workshop.pdf)（原稿は [slides/workshop.md](slides/workshop.md)、Marp。`main` に push すると GitHub Pages に自動で反映されます）
 - [スクリプト一覧と実行方法](script/README.md)
 
-## 使い方（GitHub Codespaces・おすすめ）
+## 事前に用意するもの
 
-ブラウザだけで始められます。シミュレータ、GStreamer、Python の環境は用意済みです。
+macOS または Windows の PC で進めます。次のものを、それぞれ公式の手順でインストール・用意してください。
 
-[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/hayatoshibahara/reachy-mini-workshop)
+| もの | 用途 |
+|---|---|
+| [Git](https://git-scm.com/downloads) | リポジトリを取得する |
+| [Git LFS](https://git-lfs.com) | 3D モデルなどの大きなファイルを取得する（インストール後に `git lfs install`） |
+| [uv](https://docs.astral.sh/uv/getting-started/installation/) | Python 3.12 と仮想環境を用意する |
+| [Claude Code](https://code.claude.com/docs) または [Codex](https://developers.openai.com/codex/cli) | コーディングエージェント（どちらか 1 つ） |
+| OpenAI API キー | 文字起こし・応答・音声合成などのスクリプトで使う |
 
-1. 上のボタンから Codespace を作成する（GitHub アカウントが必要）
-2. 起動すると、シミュレータのビューア（ポート 8080）が別のタブで開く
-   - 開かない場合は、VS Code の「ポート」タブで 8080 の地球儀アイコンを押す
-3. ビューア左下のボタンで、自分の PC のデバイスをロボットにつなぐ
-   - 🎤 マイク: ロボットのマイクとして使う
-   - 🔊 スピーカー: ロボットが話す声をこのタブで鳴らす
-   - 📷 カメラ: ロボットのカメラとして使う
-   - 初回はブラウザがマイク・カメラの使用許可を求めるので「許可」を選ぶ
-   - スピーカーとマイクを同時に使うときは、**ヘッドホンを使う**（ロボットが自分の声を拾わないように）
-4. `script/` のスクリプトをターミナルで実行する（[一覧](script/README.md)）
+エディタは [Visual Studio Code](https://code.visualstudio.com/) がおすすめです（なくても進められます）。
 
-OpenAI API キーは、Codespaces のシークレット `OPENAI_API_KEY` に登録します（GitHub の Settings → Codespaces → Secrets）。
+## はじめ方
 
-使い終わったら、[Codespaces の一覧](https://github.com/codespaces) から停止・削除してください（無料枠を超えると料金がかかります）。
-
-### シミュレータの再起動・ログ
+### 1. リポジトリをサブモジュールごとクローンする
 
 ```sh
-bash .devcontainer/start.sh   # 止まっているものだけ起動し直す
-tail -f /tmp/daemon.log       # デーモンのログ（ほかに /tmp/viewer.log, /tmp/pulseaudio.log）
+git clone --recurse-submodules https://github.com/hayatoshibahara/reachy-mini-workshop.git
+cd reachy-mini-workshop
 ```
 
-カメラは既定でブラウザのカメラを使います。シミュレータ内のカメラ（ロボットの頭から見た 3D の景色、約 1fps）を使う場合は、デーモンとビューアを止めてから起動し直します。
+`reachy_mini/` には Reachy Mini SDK（v1.15.1）がサブモジュールとして入ります。`--recurse-submodules` を付け忘れて `reachy_mini/` が空のときは、次を実行します。
 
 ```sh
-pkill -f bin/reachy-mini-daemon; pkill -f viewer/server.py; sleep 5
-REACHY_MINI_CAMERA=sim bash .devcontainer/start.sh
+git submodule update --init reachy_mini
 ```
 
-## 使い方（ローカル環境）
+### 2. このディレクトリでエージェントを起動する
 
-1. Git・Git LFS・uv を、それぞれ公式の手順でインストールする
-   - [Git](https://git-scm.com/downloads)
-   - [Git LFS](https://git-lfs.com)（インストール後に `git lfs install` を実行）
-   - [uv](https://docs.astral.sh/uv/getting-started/installation/)
-2. リポジトリをローカル環境にダウンロード
-  ```sh
-  git clone https://github.com/hayatoshibahara/reachy-mini-workshop.git
-  ```
-3. [Visual Studio Code](https://code.visualstudio.com/) をインストールし、ダウンロードしたリポジトリを開く
-4. [script/README.md](script/README.md) の手順で SDK をインストールし、シミュレータを起動してスクリプトを実行する
+**必ずリポジトリ直下（`reachy-mini-workshop/`）で**起動します。エージェントが `script/` のお手本と `reachy_mini/` の SDK のソースを両方読めるようになります。
+
+```sh
+claude    # Claude Code の場合
+codex     # Codex の場合
+```
+
+### 3. セットアップする
+
+エージェントに頼んでも、自分で実行しても構いません。
+
+**エージェントに頼む場合**の例:
+
+> script/README.md の「インストール」の手順で、リポジトリ直下に仮想環境 `.reachy_mini_env` を作って、SDK と追加パッケージを入れて。終わったら `python script/02_gstreamer.py` で確認して。
+
+**自分で実行する場合**は [script/README.md](script/README.md) の「インストール」のとおりです。
+
+```sh
+uv venv .reachy_mini_env --seed --python 3.12
+source .reachy_mini_env/bin/activate        # 🍎 macOS
+.reachy_mini_env\Scripts\activate           # 🪟 Windows
+
+uv pip install -e "./reachy_mini[mujoco]"
+uv pip install soundfile python-dotenv openai torch torchaudio pillow
+```
+
+OpenAI API キーは、リポジトリ直下の `.env` に自分で書きます（`.gitignore` の対象なので Git には入りません）。キーはエージェントとの会話に貼らないでください。
+
+```sh
+OPENAI_API_KEY=sk-proj-xxxxxxxx
+```
+
+### 4. シミュレータを起動する
+
+シミュレータは、エージェントとは**別のターミナル**で起動し、起動したままにします（`Ctrl + c` で停止）。
+
+```sh
+source .reachy_mini_env/bin/activate        # Windows は .reachy_mini_env\Scripts\activate
+
+# 🍎 macOS
+mjpython -m reachy_mini.daemon.app.main --sim --scene minimal
+
+# 🪟 Windows
+reachy-mini-daemon --sim --scene minimal
+```
+
+MuJoCo のウィンドウにロボットが表示されれば OK です。デーモンの API は http://localhost:8000/docs で確認できます。
+
+### 5. 実験を始める
+
+エージェントに、シミュレータが起動済みであることを伝えて、スクリプトを動かしてもらいます。
+
+> シミュレータは起動済み。`python script/01_move.py` を実行して、何をしているか説明して。
+
+頭が上を向いて傾き、アンテナが動けば成功です。あとは [スクリプト一覧](script/README.md) の `01` から順に、動かす → 読む → 改造する → 試す、を繰り返します。
+
+## エージェントへの頼み方
+
+- **お手本のスクリプトを名指しする**: 「`script/14_look_at_object.py` を参考に」と書くと、SDK の使い方を正しく真似してくれます
+- **動かし方を伝える**: 「シミュレータは起動済み。`python script/〇〇.py` で試して」
+- **確かめ方を決める**: 「画像を保存して確認して」「ログに角度を出して」
+- **小さく頼む**: 1 つ動いたら次を頼む。いきなり全部は頼まない
+- **エラーはそのまま貼る**: 動かなかったら、ターミナルの出力やログをそのまま渡す
+- **新しいファイルは `script/` に作ってもらう**: 「`script/18_my_agent.py` として作って」のように番号と名前を指定すると、`common.py` をそのまま使えます
+
+頼み方の例:
+
+| やりたいこと | 頼み方の例 |
+|---|---|
+| 会話中に顔を目で追う | 「`13_face_follow.py` を参考に、`17_live.py` の会話中も顔を目で追うようにして」 |
+| 「〇〇を見て」に応える | 「`14_look_at_object.py` の処理を `look_at_object` ツールにして、`16_conversation.py` の tools に加えて」 |
+| 自作のダンス | 「`set_target` で sin 波を送り、頭とアンテナを 50Hz で動かすスクリプトを作って」 |
+| SDK を調べる | 「`reachy_mini/src` を読んで、アンテナの角度を取得する方法を教えて」 |
+
+ほかのお題は、スライドの Day 2 を見てください。
+
+> [!NOTE]
+> `reachy_mini/` の中には SDK 開発用の `AGENTS.md` / `CLAUDE.md` があり、「JS アプリを作る」「`reachy-mini-app-assistant` でアプリを作る」といった指示が書かれています。このワークショップでは、それには従わず `script/` のスクリプトをお手本にして進めます。エージェントがアプリの雛形を作ろうとしたら、「`script/` のスクリプトと同じ形で作って」と伝えてください。
+
+## ディレクトリ構成
+
+```
+reachy-mini-workshop/
+├── script/          # お手本のスクリプト（01〜17）と共通ヘルパー common.py
+├── reachy_mini/     # Reachy Mini SDK（サブモジュール、v1.15.1）
+├── slides/          # ワークショップのスライド（Marp、`npm run dev` でプレビュー）
+├── .github/         # スライドを GitHub Pages にデプロイするワークフロー
+├── asset/           # 画像など
+├── .env             # OpenAI API キー（自分で作る）
+└── .reachy_mini_env # Python の仮想環境（セットアップで作る）
+```
+
+## 実機につなぐ
+
+スクリプトは書き換えずに、つなぐ先を変えるだけで実機でも動きます。
+
+- **Reachy Mini Lite**: シミュレータを止め、ロボットを USB で PC につないで `reachy-mini-daemon` を起動する
+- **Reachy Mini（Wireless）**: シミュレータを止め、ロボットを PC と同じ Wi-Fi につなぐ（デーモンはロボット本体で動いている）
+
+## つまずいたら
+
+[script/README.md の「トラブルシューティング」](script/README.md#トラブルシューティング) とスライドの「つまずいたら」を見てください。それでも解決しないときは、エラーをそのままエージェントに貼って相談しましょう。
