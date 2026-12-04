@@ -70,6 +70,15 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         alsa-utils \
     && rm -rf /var/lib/apt/lists/*
 
+# 仮想の音声デバイス。コンテナには音声のデバイスがなく、そのままだとデーモンのメディアのパイプラインが起動に失敗し、
+# media_backend="default" のスクリプトは音声を使わないもの（01、06 など）まで接続で止まる。
+# PulseAudio の null sink を既定の出力と入力にして動かす（.devcontainer/sim.sh）
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        pulseaudio \
+        pulseaudio-utils \
+        gstreamer1.0-pulseaudio \
+    && rm -rf /var/lib/apt/lists/*
+
 COPY --from=gst-plugins-rs /opt/gst-plugins-rs /opt/gst-plugins-rs
 ENV GST_PLUGIN_PATH=/opt/gst-plugins-rs/lib
 
@@ -93,7 +102,7 @@ RUN wget -q https://dl.google.com/linux/direct/google-chrome-stable_current_amd6
     && rm -rf /tmp/chrome.deb /var/lib/apt/lists/*
 
 # mise: Node と Python、uv の版を一元管理する。
-# スクリプト用の仮想環境（.reachy_mini_env）は、参加者と同じ手順（script/README.md）で uv が作る
+# スクリプト用の仮想環境（.reachy_mini_env）は、参加者と同じ手順（python/README.md）で uv が作る
 ENV PATH=/root/.local/bin:/root/.local/share/mise/shims:$PATH
 RUN curl -fsSL https://mise.run | sh
 RUN mise use --global node@24 python@3.12 uv@latest

@@ -2,11 +2,13 @@
 
 reachy-mini-workshop の開発コンテナ（主催者用）。参加者は macOS / Windows の PC で進めるので使わない（[README.md](../README.md)）。
 
-Ubuntu 24.04、GPU、GStreamer と WebRTC のプラグイン（gst-plugins-rs）、MuJoCo の描画（EGL、Xvfb）、Node・Python・uv（mise）、Google Chrome（Marp でスライドを書き出す用）、`claude`・`codex` が入っている。各機で1つ常駐させ、手元の VS Code からホストに Remote-SSH で入り、Dev Containers で開いて使う。~/madsoft/.devcontainer と同じ方式で、他のコンテナと同じ機に並べて動かせる。
+Ubuntu 24.04、GPU、GStreamer と WebRTC のプラグイン（gst-plugins-rs）、MuJoCo の描画（EGL、Xvfb）、仮想の音声デバイス（PulseAudio）、Node・Python・uv（mise）、Google Chrome（Marp でスライドを書き出す用）、`claude`・`codex` が入っている。各機で1つ常駐させ、手元の VS Code からホストに Remote-SSH で入り、Dev Containers で開いて使う。~/madsoft/.devcontainer と同じ方式で、他のコンテナと同じ機に並べて動かせる。
 
 - `Dockerfile`: イメージの定義。
 - `compose.yaml`: コンテナの起動の設定（GPU、マウント、named volume、restart policy）。
 - `devcontainer.json`: VS Code（Dev Containers）から上のコンテナを開くための設定。拡張機能と、作ったあとに1回走るコマンドだけを書く。
+- `sim.sh`: コンテナの中でシミュレータを起動する（仮想の音声デバイスを用意してから）。
+- `check.sh`、`check_sdk.py`: `python/` のスクリプトをシミュレータで一通り確かめる。
 
 ## 仕組み
 
@@ -65,25 +67,38 @@ claude        # ログイン。volume に残る
 codex login
 ```
 
-スクリプト用の仮想環境は、参加者と同じ手順（[script/README.md](../script/README.md) の「インストール」）で、リポジトリ直下に `.reachy_mini_env` を作る（Linux なので `source .reachy_mini_env/bin/activate`）。`.vscode/settings.json` がこの環境の Python を指している。OpenAI API キーは、同じくリポジトリ直下の `.env` に書く。
+スクリプト用の仮想環境は、参加者と同じ手順（[python/README.md](../python/README.md) の「インストール」）で、リポジトリ直下に `.reachy_mini_env` を作る（Linux なので `source .reachy_mini_env/bin/activate`）。`.vscode/settings.json` がこの環境の Python を指している。OpenAI API キーは、同じくリポジトリ直下の `.env` に書く。
 
 ## シミュレータを動かす
 
-仮想環境を有効にした端末（tmux）で、どちらかを起動したままにする。
+端末（tmux）で `.devcontainer/sim.sh` を起動したままにする（`Ctrl + c` で停止）。仮想環境は中で有効にする。
 
 ```bash
-# カメラを使わないとき（MuJoCo の描画を止める）
-reachy-mini-daemon --sim --scene minimal --headless
+# シミュレータのカメラも使う（06_camera.py、11_camera_tool.py、14_look_at_object.py、check.sh）
+.devcontainer/sim.sh
 
-# シミュレータのカメラを使うとき（06_camera.py、11_camera_tool.py、14_look_at_object.py）
-# --headless だとカメラの描画が止まる。--headless なしでは MuJoCo のウィンドウを開くので、Xvfb の上で動かす。
-# カメラの画像は MUJOCO_GL=egl（compose.yaml）で GPU に描く
-xvfb-run -a reachy-mini-daemon --sim --scene minimal
+# カメラを使わないとき（MuJoCo の描画を止める）
+.devcontainer/sim.sh --headless
 ```
+
+`sim.sh` がしていること:
+
+- **仮想の音声デバイス**: コンテナには音声のデバイスがない。そのままだとデーモンのメディアのパイプラインが起動に失敗し、`media_backend="default"` のスクリプトは、音声を使わないもの（`01`、`06` など）まで接続の時点で止まる。そこで PulseAudio の null sink（`virtual_speaker`）を作り、既定の出力にする。入力はそのモニターなので、録音には再生した音だけが入る（何も再生していなければ無音）。
+- **Xvfb**: `--headless` なしではデーモンが MuJoCo のウィンドウを開くので、Xvfb の上で動かす（`--headless` だとカメラの描画も止まる）。カメラの画像は `MUJOCO_GL=egl`（compose.yaml）で GPU に描く。
 
 デーモンの API はポート 8000。VS Code のポート転送で手元から `http://localhost:8000/docs` を開ける。
 
-このコンテナには音声とカメラのデバイスがない（ホストのデバイスもつないでいない）。マイク・スピーカー・PC のカメラを使うスクリプト（`04`、`05`、`09`、`13`、`15`〜`17` など）は、手元の macOS / Windows で確かめる。
+## スクリプトを一通り確かめる
+
+`sim.sh` を（`--headless` なしで）起動した状態で、別の端末から実行する。SDK を更新したときや、スクリプトを直したときに使う。
+
+```bash
+.devcontainer/check.sh
+```
+
+- `01`〜`06`、`10` を実行し、`13`〜`17` で SDK を使う部分（顔検出、モーションのツール、画素の方を向く計算、DoA のエンドポイント、録音しながらの再生）を `check_sdk.py` で確かめる。
+- OpenAI API キー（`.env` か環境変数 `OPENAI_API_KEY`）があれば、`07`〜`09`、`11`、`12`、`14` も実行する。`403 ... does not have access to model` は、キーのプロジェクトでそのモデルが許可されていない（OpenAI の Project settings → Limits で許可する）。
+- 確かめられないもの: `13` の PC のカメラ、`15` の実機のマイクアレイ（シミュレータでは DoA の値がない）、`16` と `17` の会話（対話型）。これらは手元の macOS / Windows や実機で確かめる。
 
 ## スライドの書き出し
 
