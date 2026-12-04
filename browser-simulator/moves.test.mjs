@@ -1,7 +1,7 @@
 // moves.js を、reachy-mini 1.15.1 の RecordedMove.evaluate の値（moves.fixture.json）と照らし合わせ、
 // 全部の動きを 50 Hz でたどって、逆運動学が解けない（届かない）フレームの数が Python と同じかを見る。
 // moves.fixture.json は src/exp/moves_fixture.py で作った（2026-12-02）
-// 使い方（実験のディレクトリで、先に uv run python -m exp.export_web_model）: node --test web/moves.test.mjs
+// 使い方（browser-simulator/ で、先に uv run export_web_model.py）: node --test moves.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";

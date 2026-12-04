@@ -1,20 +1,23 @@
 // ブラウザー版のページをヘッドレスの Chromium で開き、読み込み後と、コンソールの reachy から動かした後の画面を
-// result/web/ に撮る（README の結果の根拠）。GPU のないコンテナでも撮れるよう、WebGL は SwiftShader（ソフトウェア）で描く。
+// result/ に撮る。GPU のないコンテナでも撮れるよう、WebGL は SwiftShader（ソフトウェア）で描く。
 //
-// 使い方（web/ で）:
+// 使い方（browser-simulator/ で）:
 //   npm ci && npx playwright install --with-deps chromium   # Chromium は playwright の版に合ったものが入る
-//   python3 -m http.server 8090 --bind 127.0.0.1 --protocol HTTP/1.1 &   # 別の端末でもよい
-//   node screenshot.mjs
+//   uv run python -m http.server 8090 --bind 127.0.0.1 --protocol HTTP/1.1 &   # 別の端末でもよい
+//   node screenshot.mjs   # 8090 以外のポートなら BASE_URL=http://127.0.0.1:8091 node screenshot.mjs
 import { chromium } from "playwright";
+import { mkdirSync } from "node:fs";
 
-const out = new URL("../result/web/", import.meta.url);
+const base = process.env.BASE_URL ?? "http://127.0.0.1:8090"; // サーバーを別のポートで立てたときは BASE_URL で渡す
+const out = new URL("result/", import.meta.url);
+mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
 const logs = [];
 page.on("console", (m) => logs.push(`${m.type()}: ${m.text()}`));
 page.on("pageerror", (e) => logs.push(`pageerror: ${e.message}`));
 
-await page.goto("http://127.0.0.1:8090/", { waitUntil: "load" });
+await page.goto(`${base}/`, { waitUntil: "load" });
 await page.waitForFunction(() => {
   const s = document.getElementById("status");
   return s.textContent.startsWith("動作中") || s.classList.contains("warn");

@@ -1,15 +1,17 @@
-// ロボット対ロボット（duel.html）をヘッドレスの Chromium で開き、対局が進むかを確かめて、画面を result/web/ に撮る。
+// ロボット対ロボット（duel.html）をヘッドレスの Chromium で開き、対局が進むかを確かめて、画面を result/ に撮る。
 // 実際に OpenAI（手と台詞）と ElevenLabs（声）を呼ぶ。呼ぶのは、あいさつと最初の MOVES 手ぶんだけ（そこで閉じる）。
-// 記録（手、台詞、0.5 秒ごとの 2 台の動きと胴の yaw）は result/web/duel-check.json。
+// 記録（手、台詞、0.5 秒ごとの 2 台の動きと胴の yaw）は result/duel-check.json。
 //
-// 使い方（web/ で。screenshot.mjs と同じく、先に npm ci と npx playwright install chromium）:
-//   サーバーを鍵つきで起動しておく（serve_web.py の docstring）
+// 使い方（browser-simulator/ で。screenshot.mjs と同じく、先に npm ci と npx playwright install chromium）:
+//   OpenAI と ElevenLabs の鍵を持つ API のサーバー（/api/duel など。このリポジトリには入っていない）を起動しておく
 //   node duel-check.mjs
 import { chromium } from "playwright";
-import { writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 
 const MOVES = 2;
-const out = new URL("../result/web/", import.meta.url);
+const base = process.env.BASE_URL ?? "http://127.0.0.1:8090"; // サーバーを別のポートで立てたときは BASE_URL で渡す
+const out = new URL("result/", import.meta.url);
+mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({
   // 音の自動再生の制限を外す（ボタンはクリックで押すが、念のため）。WebGL は SwiftShader（screenshot.mjs と同じ）
   args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--autoplay-policy=no-user-gesture-required"],
@@ -19,7 +21,7 @@ const logs = [];
 page.on("console", (m) => { if (m.type() !== "log") logs.push(`${m.type()}: ${m.text()}`); });
 page.on("pageerror", (e) => logs.push(`pageerror: ${e.message}`));
 
-await page.goto("http://127.0.0.1:8090/duel.html", { waitUntil: "load" });
+await page.goto(`${base}/duel.html`, { waitUntil: "load" });
 await page.waitForFunction(() => window.duel, null, { timeout: 90000 });
 await page.waitForTimeout(2000);
 await page.screenshot({ path: new URL("duel-init.png", out).pathname });

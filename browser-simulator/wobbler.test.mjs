@@ -1,6 +1,6 @@
 // wobbler.js の SwayRollRT を、公式の speech_tapper.py の値（wobbler.fixture.json）と照らし合わせる。
 // wobbler.fixture.json は src/exp/wobble_fixture.py で作った（2026-12-02）
-// 使い方（実験のディレクトリで）: node --test web/wobbler.test.mjs
+// 使い方（browser-simulator/ で）: node --test wobbler.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";

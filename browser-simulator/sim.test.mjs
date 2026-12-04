@@ -1,7 +1,7 @@
 // sim.js を Node で回し、頭が目標の姿勢に動くかを確かめる（描画は確かめない）。
 // MuJoCo の WASM 版は npm の @mujoco/mujoco（package.json の devDependencies で版を固定）。
-// 使い方（実験のディレクトリで、先に uv run python -m exp.export_web_model と、web/ で npm ci）:
-//   node --test web/sim.test.mjs
+// 使い方（browser-simulator/ で、先に uv run export_web_model.py と npm ci）:
+//   node --test sim.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";

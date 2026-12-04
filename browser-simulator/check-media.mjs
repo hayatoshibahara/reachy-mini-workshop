@@ -1,12 +1,14 @@
-// 場面（机と物体）、カメラ、マイクを、ヘッドレスの Chromium で確かめる。結果は result/web/ の PNG・JPEG と media-check.json。
+// 場面（机と物体）、カメラ、マイクを、ヘッドレスの Chromium で確かめる。結果は result/ の PNG・JPEG と media-check.json。
 // Web カメラとマイクは、Chromium の偽の装置（--use-fake-device-for-media-stream。色の帯の映像と、周期的なビープ音）で代える。
 // 実際のカメラ・マイクで映る・聞こえるかは、手元のブラウザーで確かめる。
 //
-// 使い方（web/ で、サーバーを立てたまま。screenshot.mjs と同じ）: node check-media.mjs
+// 使い方（browser-simulator/ で、サーバーを立てたまま。screenshot.mjs と同じ）: node check-media.mjs
 import { chromium } from "playwright";
-import { writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 
-const out = new URL("../result/web/", import.meta.url);
+const base = process.env.BASE_URL ?? "http://127.0.0.1:8090"; // サーバーを別のポートで立てたときは BASE_URL で渡す
+const out = new URL("result/", import.meta.url);
+mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({
   args: [
     "--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream", // 偽の装置と、許可のダイアログを出さない
@@ -19,7 +21,7 @@ const logs = [];
 page.on("console", (m) => { if (m.type() === "error" || m.type() === "warning") logs.push(`${m.type()}: ${m.text()}`); });
 page.on("pageerror", (e) => logs.push(`pageerror: ${e.message}`));
 
-await page.goto("http://127.0.0.1:8090/?scene=minimal", { waitUntil: "load" });
+await page.goto(`${base}/?scene=minimal`, { waitUntil: "load" });
 await page.waitForFunction(() => document.getElementById("status").textContent.startsWith("動作中"), null, { timeout: 120000 });
 await page.waitForTimeout(2500);
 const result = { status: await page.textContent("#status") };

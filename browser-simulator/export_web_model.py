@@ -22,7 +22,8 @@ reachy-mini はインストールしない。インストールすると、OS �
 - kinematics_data.json: 逆運動学の定数（AnalyticalKinematics が読むものと同じ）
 - sounds/: 起動と停止の音（daemon の wake_up と goto_sleep が鳴らす WAV）
 - moves/、moves.json: Pollen の Hugging Face のデータセット（Apache-2.0）のダンスとエモーション。
-  SDK の RecordedMoves と同じく snapshot_download で取る。版は commit hash で固定する（main は動くので）
+  SDK の RecordedMoves と同じく snapshot_download で取る。版は commit hash で固定する（main は動くので）。
+  公開のデータセットなので、トークンは送らない（手元に古いトークンが残っていると 401 で失敗するため）
 - manifest.json: MuJoCo の仮想ファイルシステムに書くファイルの一覧
 """
 
@@ -88,7 +89,7 @@ def export_moves() -> dict[str, object]:
     """ダンスとエモーションを moves/ に写し、画面の選択肢に使う一覧を返す（ページは押されたときに 1 つずつ取る）"""
     index: dict[str, object] = {}
     for library, (repo, revision) in MOVE_LIBRARIES.items():
-        local = Path(snapshot_download(repo, repo_type="dataset", revision=revision))
+        local = Path(snapshot_download(repo, repo_type="dataset", revision=revision, token=False))
         out = WEB_MODEL_DIR / "moves" / library
         out.mkdir(parents=True)
         moves = []

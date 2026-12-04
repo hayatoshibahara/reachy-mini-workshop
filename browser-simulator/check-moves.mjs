@@ -1,4 +1,4 @@
-// ダンス・エモーションの再生と音を、ヘッドレスの Chromium で確かめる。結果は result/web/moves-check.json と画面の PNG。
+// ダンス・エモーションの再生と音を、ヘッドレスの Chromium で確かめる。結果は result/moves-check.json と画面の PNG。
 //   1. エモーションの音（85 個の Ogg/Opus）を、ブラウザーの Web Audio で全部デコードし、長さを動きの長さと比べる
 //   2. ダンス 1 つとエモーション 1 つを、ページのボタンと同じ経路（reachy.playMove）で実時間で再生し、
 //      フレーム数、頭が届かないフレーム数、音の出力の手前で測った音量（RMS の最大）を記録する
@@ -6,11 +6,13 @@
 //      go_sleep.wav）と音量、かかった時間、終わったときの頭の姿勢を記録する。眠りの姿勢で起動の途中の画面も撮る
 // ヘッドレスなのでスピーカーには出ない。確かめられるのは「デコードでき、再生の経路に音の信号が流れること」まで。
 //
-// 使い方（web/ で、サーバーを立てたまま。screenshot.mjs と同じ）: node check-moves.mjs
+// 使い方（browser-simulator/ で、サーバーを立てたまま。screenshot.mjs と同じ）: node check-moves.mjs
 import { chromium } from "playwright";
-import { writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 
-const out = new URL("../result/web/", import.meta.url);
+const base = process.env.BASE_URL ?? "http://127.0.0.1:8090"; // サーバーを別のポートで立てたときは BASE_URL で渡す
+const out = new URL("result/", import.meta.url);
+mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({
   // 自動再生の制限を外す（人がボタンを押す代わり）。WebGL は SwiftShader で描く
   args: ["--autoplay-policy=no-user-gesture-required", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
@@ -20,7 +22,7 @@ const logs = [];
 page.on("console", (m) => { if (m.type() === "error" || m.type() === "warning") logs.push(`${m.type()}: ${m.text()}`); });
 page.on("pageerror", (e) => logs.push(`pageerror: ${e.message}`));
 
-await page.goto("http://127.0.0.1:8090/", { waitUntil: "load" });
+await page.goto(`${base}/`, { waitUntil: "load" });
 await page.waitForFunction(() => document.getElementById("status").textContent.startsWith("動作中"), null, { timeout: 120000 });
 
 // 1. 全部の音をデコードして、長さを比べる

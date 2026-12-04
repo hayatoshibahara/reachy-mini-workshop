@@ -1,7 +1,7 @@
 // kinematics.js を、reachy-mini 1.15.1 の AnalyticalKinematics（Rust）の値と照らし合わせる。
 // 期待値は次で出した（2026-12-02）:
 //   uv run python -c "from reachy_mini.kinematics.analytical_kinematics import AnalyticalKinematics; ..."
-// 使い方（実験のディレクトリで、先に uv run python -m exp.export_web_model）: node --test web/kinematics.test.mjs
+// 使い方（browser-simulator/ で、先に uv run export_web_model.py）: node --test kinematics.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";

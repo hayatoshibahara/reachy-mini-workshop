@@ -1,4 +1,4 @@
-// connect4.js のルールの検査。使い方（実験のディレクトリで）: node --test web/connect4.test.mjs
+// connect4.js のルールの検査。使い方（browser-simulator/ で）: node --test connect4.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { ConnectFour, HUMAN, ROBOT, RED, YELLOW } from "./connect4.js";
