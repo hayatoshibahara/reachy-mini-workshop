@@ -1,0 +1,11 @@
+{
+  "name": "reachy-mini-workshop-slides",
+  "private": true,
+  "scripts": {
+    "dev": "marp --server --watch .",
+    "build": "marp --no-stdin --html workshop.md -o dist/index.html && marp --no-stdin --html --pdf --allow-local-files workshop.md -o dist/workshop.pdf && cp -r images dist/"
+  },
+  "devDependencies": {
+    "@marp-team/marp-cli": "^4.5.1"
+  }
+}
