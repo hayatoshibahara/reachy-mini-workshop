@@ -4,10 +4,23 @@ Reachy Mini SDK と OpenAI API を使い、「見て・聞いて・話して・�
 
 自分の PC にこのリポジトリをクローンし、このディレクトリで **Claude Code** か **Codex** を起動して、エージェントと一緒に実験を進めます。
 
+お手本のコードは 2 種類あります。まずは Python 版から始めてください。
+
+| | 中身 | 動かし方 |
+|---|---|---|
+| [Python 版](python/README.md)（`python/`） | Python SDK を使うスクリプト 17 本 | ターミナルで `python python/01_move.py` |
+| [TypeScript 版](typescript/README.md)（`typescript/`） | TypeScript SDK を使うブラウザの Web アプリ（デモ 17 個） | `npm run dev` で開いたページのボタン |
+
+どちらも同じシミュレータ（または実機）を動かします。
+
+このほかに、ブラウザ単体で動く [ブラウザシミュレータ](browser-simulator/README.md)（`browser-simulator/`）もあります。MuJoCo シミュレータと同じロボットのモデルを使い、画面のスライダーやボタン、ダンス・エモーションで Reachy Mini を動かして眺められます。デーモンではないので、Python 版・TypeScript 版のお手本からはつなげません。
+
 ## 資料
 
 - [スライド（Web）](https://hayatoshibahara.github.io/reachy-mini-workshop/) / [PDF](https://hayatoshibahara.github.io/reachy-mini-workshop/workshop.pdf)（原稿は [slides/workshop.md](slides/workshop.md)、Marp。`main` に push すると GitHub Pages に自動で反映されます）
-- [スクリプト一覧と実行方法](script/README.md)
+- [Python 版: スクリプト一覧と実行方法](python/README.md)
+- [TypeScript 版: ブラウザの Web アプリと実行方法](typescript/README.md)
+- [ブラウザシミュレータ: 起動方法と使い方](browser-simulator/README.md)
 
 ## 事前に用意するもの
 
@@ -20,6 +33,8 @@ macOS または Windows の PC で進めます。次のものを、それぞれ�
 | [uv](https://docs.astral.sh/uv/getting-started/installation/) | Python 3.12 と仮想環境を用意する |
 | [Claude Code](https://code.claude.com/docs) または [Codex](https://developers.openai.com/codex/cli) | コーディングエージェント（どちらか 1 つ） |
 | OpenAI API キー | 文字起こし・応答・音声合成などのスクリプトで使う |
+
+TypeScript 版も試す場合は、さらに [Node.js](https://nodejs.org/)（v22 以上）と、[Hugging Face](https://huggingface.co/) のアカウント・アクセストークン 2 つが必要です（[typescript/README.md](typescript/README.md#前提環境)）。
 
 エディタは [Visual Studio Code](https://code.visualstudio.com/) がおすすめです（なくても進められます）。
 
@@ -40,7 +55,7 @@ git submodule update --init reachy_mini
 
 ### 2. このディレクトリでエージェントを起動する
 
-**必ずリポジトリ直下（`reachy-mini-workshop/`）で**起動します。エージェントが `script/` のお手本と `reachy_mini/` の SDK のソースを両方読めるようになります。
+**必ずリポジトリ直下（`reachy-mini-workshop/`）で**起動します。エージェントが `python/`・`typescript/` のお手本と `reachy_mini/` の SDK のソースを読めるようになります。
 
 ```sh
 claude    # Claude Code の場合
@@ -53,9 +68,9 @@ codex     # Codex の場合
 
 **エージェントに頼む場合**の例:
 
-> script/README.md の「インストール」の手順で、リポジトリ直下に仮想環境 `.reachy_mini_env` を作って、SDK と追加パッケージを入れて。終わったら `python script/02_gstreamer.py` で確認して。
+> python/README.md の「インストール」の手順で、リポジトリ直下に仮想環境 `.reachy_mini_env` を作って、SDK と追加パッケージを入れて。終わったら `python python/02_gstreamer.py` で確認して。
 
-**自分で実行する場合**は [script/README.md](script/README.md) の「インストール」のとおりです。
+**自分で実行する場合**は [python/README.md](python/README.md) の「インストール」のとおりです。
 
 ```sh
 uv venv .reachy_mini_env --seed --python 3.12
@@ -92,18 +107,39 @@ MuJoCo のウィンドウにロボットが表示されれば OK です。デー
 
 エージェントに、シミュレータが起動済みであることを伝えて、スクリプトを動かしてもらいます。
 
-> シミュレータは起動済み。`python script/01_move.py` を実行して、何をしているか説明して。
+> シミュレータは起動済み。`python python/01_move.py` を実行して、何をしているか説明して。
 
-頭が上を向いて傾き、アンテナが動けば成功です。あとは [スクリプト一覧](script/README.md) の `01` から順に、動かす → 読む → 改造する → 試す、を繰り返します。
+頭が上を向いて傾き、アンテナが動けば成功です。あとは [スクリプト一覧](python/README.md) の `01` から順に、動かす → 読む → 改造する → 試す、を繰り返します。
+
+### 6. TypeScript 版を試す（任意）
+
+Python 版で一通り動かしたら、同じシミュレータを TypeScript 版（ブラウザ）からも動かせます。手順は [typescript/README.md](typescript/README.md) のとおりで、エージェントに頼むこともできます。
+
+> typescript/README.md の手順で `npm install` して。`.env` の `HF_TOKEN` は自分で書いた。
+
+Python 版と違い、Hugging Face の中継サーバーを経由してロボットにつなぐので、トークンを 2 つ用意し、`hf auth login` のあとにシミュレータを起動し直します。
+
+### 7. ブラウザシミュレータを試す（任意）
+
+MuJoCo シミュレータとは別に、ブラウザの中だけで動くシミュレータです。uv だけで動き、上の仮想環境やデーモンは要りません。`browser-simulator/` で次を実行します（macOS・Windows 共通）。
+
+```sh
+cd browser-simulator
+uv run export_web_model.py                                                # 初回だけ: ロボットのモデルを model/ に書き出す
+uv run python -m http.server 8090 --bind 127.0.0.1 --protocol HTTP/1.1   # 起動したままにする（Ctrl + c で停止）
+```
+
+ブラウザ（Chrome か Edge）で http://127.0.0.1:8090/ を開き、ロボットが表示されれば OK です。場面の切り替え、コンソールからの操作、注意点は [browser-simulator/README.md](browser-simulator/README.md) を見てください。ライブラリをインターネット（CDN）から読むので、オフラインでは開けません。
 
 ## エージェントへの頼み方
 
-- **お手本のスクリプトを名指しする**: 「`script/14_look_at_object.py` を参考に」と書くと、SDK の使い方を正しく真似してくれます
-- **動かし方を伝える**: 「シミュレータは起動済み。`python script/〇〇.py` で試して」
+- **お手本のスクリプトを名指しする**: 「`python/14_look_at_object.py` を参考に」と書くと、SDK の使い方を正しく真似してくれます
+- **動かし方を伝える**: 「シミュレータは起動済み。`python python/〇〇.py` で試して」
 - **確かめ方を決める**: 「画像を保存して確認して」「ログに角度を出して」
 - **小さく頼む**: 1 つ動いたら次を頼む。いきなり全部は頼まない
 - **エラーはそのまま貼る**: 動かなかったら、ターミナルの出力やログをそのまま渡す
-- **新しいファイルは `script/` に作ってもらう**: 「`script/18_my_agent.py` として作って」のように番号と名前を指定すると、`common.py` をそのまま使えます
+- **新しいファイルは `python/` に作ってもらう**: 「`python/18_my_agent.py` として作って」のように番号と名前を指定すると、`common.py` をそのまま使えます
+- **TypeScript 版では `typescript/src/demos/` に作ってもらう**: 「`typescript/src/demos/01_move.ts` を参考に、`18_my_demo.ts` として作って」と頼むと、画面にボタンが自動で増えます
 
 頼み方の例:
 
@@ -117,28 +153,31 @@ MuJoCo のウィンドウにロボットが表示されれば OK です。デー
 ほかのお題は、スライドの Day 2 を見てください。
 
 > [!NOTE]
-> `reachy_mini/` の中には SDK 開発用の `AGENTS.md` / `CLAUDE.md` があり、「JS アプリを作る」「`reachy-mini-app-assistant` でアプリを作る」といった指示が書かれています。このワークショップでは、それには従わず `script/` のスクリプトをお手本にして進めます。エージェントがアプリの雛形を作ろうとしたら、「`script/` のスクリプトと同じ形で作って」と伝えてください。
+> `reachy_mini/` の中には SDK 開発用の `AGENTS.md` / `CLAUDE.md` があり、「JS アプリを作る」「`reachy-mini-app-assistant` でアプリを作る」といった指示が書かれています。このワークショップでは、それには従わず `python/` のスクリプトや `typescript/src/demos/` のデモをお手本にして進めます。エージェントがアプリの雛形を作ろうとしたら、「`python/` のスクリプトと同じ形で作って」（TypeScript 版なら「`typescript/src/demos/` に足して」）と伝えてください。
 
 ## ディレクトリ構成
 
 ```
 reachy-mini-workshop/
-├── script/          # お手本のスクリプト（01〜17）と共通ヘルパー common.py
+├── python/          # Python 版: お手本のスクリプト（01〜17）と共通ヘルパー common.py
+├── typescript/      # TypeScript 版: ブラウザで動く Web アプリ（src/demos/ にデモ 01〜17）
+├── browser-simulator/ # ブラウザの中だけで動くシミュレータ（model/ は export_web_model.py で書き出す）
 ├── reachy_mini/     # Reachy Mini SDK（サブモジュール、v1.15.1）
 ├── slides/          # ワークショップのスライド（Marp、`npm run dev` でプレビュー）
 ├── .github/         # スライドを GitHub Pages にデプロイするワークフロー
 ├── asset/           # 画像など
-├── .env             # OpenAI API キー（自分で作る）
+├── .devcontainer/   # 主催者用の開発コンテナ（参加者は使わない）
+├── .env             # OpenAI API キーと、TypeScript 版の HF_TOKEN（自分で作る）
 └── .reachy_mini_env # Python の仮想環境（セットアップで作る）
 ```
 
 ## 実機につなぐ
 
-スクリプトは書き換えずに、つなぐ先を変えるだけで実機でも動きます。
+スクリプトは書き換えずに、つなぐ先を変えるだけで実機でも動きます。TypeScript 版も、ロボットが Hugging Face にログインしていれば、同じ画面から中継サーバー経由でつながります。
 
 - **Reachy Mini Lite**: シミュレータを止め、ロボットを USB で PC につないで `reachy-mini-daemon` を起動する
 - **Reachy Mini（Wireless）**: シミュレータを止め、ロボットを PC と同じ Wi-Fi につなぐ（デーモンはロボット本体で動いている）
 
 ## つまずいたら
 
-[script/README.md の「トラブルシューティング」](script/README.md#トラブルシューティング) とスライドの「つまずいたら」を見てください。それでも解決しないときは、エラーをそのままエージェントに貼って相談しましょう。
+[python/README.md の「トラブルシューティング」](python/README.md#トラブルシューティング)、[typescript/README.md の「トラブルシューティング」](typescript/README.md#トラブルシューティング)、スライドの「つまずいたら」を見てください。それでも解決しないときは、エラーをそのままエージェントに貼って相談しましょう。

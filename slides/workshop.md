@@ -166,7 +166,7 @@ footer: Reachy Mini ワークショップ
 <div class="flow">
 <div class="box">OpenAI API<span class="sub">文字起こし・応答・音声合成</span></div>
 <span class="arrow">⇄</span>
-<div class="box accent">スクリプト（SDK）<span class="sub">python script/01_move.py</span></div>
+<div class="box accent">スクリプト（SDK）<span class="sub">python python/01_move.py</span></div>
 <span class="arrow">⇄</span>
 <div class="box">デーモン<span class="sub">localhost:8000</span></div>
 <span class="arrow">⇄</span>
@@ -194,13 +194,13 @@ Reachy Mini の開発環境を自分の PC に用意する
 
 ---
 
-## Git・Git LFS・uv のインストール
+## 事前に用意するもの
 
 | ツール | 用途 | 公式のインストール手順 |
 |---|---|---|
-| Git | リポジトリを取得する | https://git-scm.com/downloads |
-| Git LFS | 3D モデルなどの大きなファイルを取得する | https://git-lfs.com |
-| uv | Python と仮想環境を用意する | https://docs.astral.sh/uv/getting-started/installation/ |
+| Git / Git LFS | リポジトリと 3D モデルなどの大きなファイルを取得する | [git-scm.com](https://git-scm.com/downloads) / [git-lfs.com](https://git-lfs.com) |
+| uv | Python と仮想環境を用意する | [docs.astral.sh/uv](https://docs.astral.sh/uv/getting-started/installation/) |
+| Claude Code / Codex | コーディングエージェント（どちらか 1 つ） | [code.claude.com](https://code.claude.com/docs) / [Codex CLI](https://developers.openai.com/codex/cli) |
 
 ```sh
 # macOS（Homebrew を使う場合）
@@ -221,7 +221,8 @@ powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | ie
 リポジトリ直下で実行します。
 
 ```sh
-git clone https://github.com/hayatoshibahara/reachy-mini-workshop.git
+# Reachy Mini SDK（v1.15.1）はサブモジュールとして reachy_mini/ に入る
+git clone --recurse-submodules https://github.com/hayatoshibahara/reachy-mini-workshop.git
 cd reachy-mini-workshop
 
 # Python 3.12 の仮想環境を作って有効化
@@ -229,17 +230,35 @@ uv venv .reachy_mini_env --seed --python 3.12
 source .reachy_mini_env/bin/activate        # macOS
 .reachy_mini_env\Scripts\activate           # Windows
 
-# Reachy Mini SDK（v1.15.1）と、スクリプトが使うパッケージ
-git submodule update --init reachy_mini
+# SDK と、スクリプトが使うパッケージ
 uv pip install -e "./reachy_mini[mujoco]"
 uv pip install soundfile python-dotenv openai torch torchaudio pillow
 ```
+
+<p class="small"><code>reachy_mini/</code> が空のときは <code>git submodule update --init reachy_mini</code>。この手順はエージェントに頼んでも構いません。</p>
+
+---
+
+## コーディングエージェントを起動する
+
+**必ずリポジトリ直下（`reachy-mini-workshop/`）で**起動します。
+
+```sh
+claude    # Claude Code の場合
+codex     # Codex の場合
+```
+
+- エージェントが `python/` のお手本と `reachy_mini/` の SDK のソースを両方読める
+- セットアップも頼める
+  「python/README.md の手順で `.reachy_mini_env` を作って SDK を入れて。終わったら `python python/02_gstreamer.py` で確認して」
+
+<p class="small">注意：<code>reachy_mini/</code> の中の <code>AGENTS.md</code> / <code>CLAUDE.md</code> は SDK 開発用です。エージェントがアプリの雛形や JS アプリを作ろうとしたら、「<code>python/</code> のスクリプトと同じ形で作って」と伝えます。</p>
 
 ---
 
 ## OpenAI API キー
 
-リポジトリ直下に `.env` を作ります（Git には入りません）。
+リポジトリ直下に `.env` を**自分で**作ります（Git には入りません）。キーはエージェントとの会話に貼らないでください。
 
 ```sh
 OPENAI_API_KEY=sk-proj-xxxxxxxx
@@ -258,7 +277,7 @@ OPENAI_API_KEY=sk-proj-xxxxxxxx
 
 ## シミュレータを起動する
 
-ターミナルを 2 つ使います。
+シミュレータは、エージェントとは**別のターミナル**で起動したままにします。
 
 <div class="cols">
 <div>
@@ -272,15 +291,18 @@ mjpython -m reachy_mini.daemon.app.main \
 # Windows
 reachy-mini-daemon --sim --scene minimal
 ```
-MuJoCo のウィンドウにロボットが出れば OK
+MuJoCo のウィンドウにロボットが出れば OK（API は http://localhost:8000/docs）
 
 </div>
 <div>
 
-### ターミナル 2：スクリプト
+### ターミナル 2：エージェント
+「シミュレータは起動済み。`python python/01_move.py` を実行して、何をしているか説明して」
+
+自分で実行してもよい
 ```sh
 source .reachy_mini_env/bin/activate
-python script/01_move.py
+python python/01_move.py
 ```
 頭が上を向いて傾き、アンテナが動けば成功
 
@@ -344,7 +366,7 @@ python script/01_move.py
 </div>
 </div>
 
-<p class="small">共通の処理は script/common.py にまとまっています。</p>
+<p class="small">共通の処理は python/common.py にまとまっています。</p>
 
 ---
 
@@ -373,7 +395,7 @@ with ReachyMini() as mini:
 ## 02 GStreamer を確かめる
 
 ```sh
-python script/02_gstreamer.py
+python python/02_gstreamer.py
 ```
 
 - **GStreamer**：音声や映像を流れ作業（パイプライン）で処理するライブラリ
@@ -393,7 +415,7 @@ python script/02_gstreamer.py
 ## 03 デバイスを確かめる
 
 ```sh
-python script/03_devices.py
+python python/03_devices.py
 ```
 
 - PC につながっている**マイク・スピーカー・カメラの一覧**を表示する
@@ -413,7 +435,7 @@ for d in gst_monitor_devices("Audio/Source"):   # マイクの一覧
 ## 04 録音する
 
 ```sh
-python script/04_record.py      # 5 秒録音して recorded.wav に保存
+python python/04_record.py      # 5 秒録音して recorded.wav に保存
 ```
 
 ```python
@@ -435,7 +457,7 @@ mini.media.stop_recording()
 ## 05 再生する
 
 ```sh
-python script/05_play.py        # 先に 04 で録音しておく
+python python/05_play.py        # 先に 04 で録音しておく
 ```
 
 ```python
@@ -453,7 +475,7 @@ time.sleep(audio_duration_seconds("recorded.wav") + 0.3)
 ## 06 撮影する
 
 ```sh
-python script/06_camera.py
+python python/06_camera.py
 ```
 
 ```python
@@ -464,14 +486,14 @@ rgb = frame[:, :, ::-1]            # 色の順番は BGR。表示や保存のと
 - ロボットの頭のカメラで 1 枚撮影し、画像の大きさや明るさを表示する
 - シミュレータでは、ロボットの目線から見た 3D の景色が写る
 - 接続した直後は、まだ画像が届いておらず `None` になることがある
-  → `script/common.py` の `get_frame()` は、届くまで少し待ってから返す
+  → `python/common.py` の `get_frame()` は、届くまで少し待ってから返す
 
 ---
 
 ## 07 文字起こし
 
 ```sh
-python script/07_transcribe.py      # 先に 04 で録音しておく
+python python/07_transcribe.py      # 先に 04 で録音しておく
 ```
 
 ```python
@@ -492,8 +514,8 @@ print(transcript.text)
 ## 08 応答を生成する
 
 ```sh
-python script/08_response.py                  # recorded.wav を文字起こしして答える
-python script/08_response.py 今日の天気は？      # 文字を直接渡すこともできる
+python python/08_response.py                  # recorded.wav を文字起こしして答える
+python python/08_response.py 今日の天気は？      # 文字を直接渡すこともできる
 ```
 
 ```python
@@ -513,7 +535,7 @@ print(response.output_text)
 ## 09 音声合成
 
 ```sh
-python script/09_tts.py こんにちは、僕は Reachy Mini です
+python python/09_tts.py こんにちは、僕は Reachy Mini です
 ```
 
 ```python
@@ -536,7 +558,7 @@ mini.media.play_sound("response.wav")
 ## 10 話している部分を切り出す（VAD）
 
 ```sh
-python script/10_vad.py         # 先に 04 で録音しておく
+python python/10_vad.py         # 先に 04 で録音しておく
 ```
 
 ```python
@@ -555,7 +577,7 @@ timestamps = get_speech_timestamps(torch.from_numpy(mono), model, sampling_rate=
 ## 11 LLM がカメラを使う
 
 ```sh
-python script/11_camera_tool.py 今カメラに何が見えるか教えて
+python python/11_camera_tool.py 今カメラに何が見えるか教えて
 ```
 
 <div class="flow">
@@ -575,7 +597,7 @@ python script/11_camera_tool.py 今カメラに何が見えるか教えて
 ## 12 LLM がダンスを選ぶ
 
 ```sh
-python script/12_move_tool.py 元気な感じで踊ってみて
+python python/12_move_tool.py 元気な感じで踊ってみて
 ```
 
 ```python
@@ -596,7 +618,7 @@ await mini.async_play_move(registry.get(move_name))
 ## 13 顔を目で追う
 
 ```sh
-python script/13_face_follow.py     # API キー不要。Ctrl+C で終了
+python python/13_face_follow.py     # API キー不要。Ctrl+C で終了
 ```
 
 <div class="flow">
@@ -618,7 +640,7 @@ python script/13_face_follow.py     # API キー不要。Ctrl+C で終了
 <div>
 
 ```sh
-python script/14_look_at_object.py アヒルを見て
+python python/14_look_at_object.py アヒルを見て
 ```
 
 1. ロボットの頭のカメラで撮影
@@ -646,7 +668,7 @@ python script/14_look_at_object.py アヒルを見て
 ## 15 声の方を向く（実機専用）
 
 ```sh
-python script/15_doa.py     # Ctrl+C で終了
+python python/15_doa.py     # Ctrl+C で終了
 ```
 
 - **Direction of Arrival（DoA）**：同じ音が 4 つのマイクに届く時間のわずかな差から、音の来た方向を推定する
@@ -775,12 +797,15 @@ python script/15_doa.py     # Ctrl+C で終了
 - **お手本のスクリプトを名指しする**
   「`14_look_at_object.py` を参考に」と書くと、SDK の使い方を正しく真似してくれる
 - **動かし方を伝える**
-  「シミュレータは起動済み。`python script/〇〇.py` で試して」
+  「シミュレータは起動済み。`python python/〇〇.py` で試して」
 - **確かめ方を決める**
   「画像を保存して確認して」「ログに角度を出して」
 - **小さく頼む**
   1 つ動いたら次を頼む。いきなり全部は頼まない
+- **新しいファイルは `python/` に作ってもらう**
+  「`python/18_my_agent.py` として作って」と頼むと `common.py` をそのまま使える
 - 動かなかったら、**エラーやログをそのまま貼る**
+- SDK のことは「`reachy_mini/src` を読んで調べて」と頼める
 
 ---
 
@@ -850,3 +875,83 @@ python script/15_doa.py     # Ctrl+C で終了
 
 <p class="small">リポジトリ: github.com/hayatoshibahara/reachy-mini-workshop<br>
 Discord コミュニティ: discord.gg/2bAhWfXme9</p>
+
+---
+
+<!-- _class: chapter -->
+<!-- _footer: "" -->
+
+# 付録　ブラウザシミュレータ
+
+ブラウザ単体で Reachy Mini のシミュレーションを動かす
+
+---
+
+## ブラウザシミュレータとは
+
+<div class="cols">
+<div>
+
+- **ブラウザ単体で動く**：物理（MuJoCo の WebAssembly 版）も描画（three.js）もブラウザの中。Python の仮想環境やデーモンは要らない
+- MuJoCo シミュレータと**同じロボットのモデル**（`reachy-mini` 1.15.1）なので、見た目と物理が同じ
+- 頭の逆運動学、ダンス・エモーションの再生、起動と停止は、公式のデーモンの処理をそのまま移したもの
+- `browser-simulator/` にある
+
+</div>
+<div>
+
+![w:520](images/browser-simulator.jpg)
+
+<p class="small">デーモンではないので、<code>python/</code> のスクリプトや SDK からはつなげない。操作は画面と、ブラウザのコンソールの <code>reachy</code> から</p>
+
+</div>
+</div>
+
+---
+
+## 含まれるデモ
+
+| デモ | 内容 | 必要なもの |
+|---|---|---|
+| 場面 | 机と物体（`minimal`）、床だけ（`empty`）、四目並べの盤（`connect4`） | なし |
+| 操作 | スライダーで頭・胴・アンテナ。コンソールの `reachy.setHeadPose()` など | なし |
+| ダンス・エモーション | ダンス 19 個、エモーション 87 個（85 個は音つき）を再生 | なし |
+| 起動と停止 | デーモンと同じ動きと音（`wake_up` / `goto_sleep`） | なし |
+| カメラ・マイク | ロボットの頭のカメラの映像、PC の Web カメラ・マイク | なし |
+| 会話 | gpt-live-1.1 と話し、ロボットがカメラを見たり踊ったりする | API サーバー |
+| 四目並べ | 人と Reachy Mini が対戦。会話中なら手の理由を話す | API サーバー |
+| ロボット対ロボット | 2 台が四目並べで対戦し、声で掛け合う（`duel.html`） | API サーバー |
+
+<p class="small">「なし」のデモは、静的なサーバーだけで動きます。API サーバー（OpenAI などにつなぐ）は、このリポジトリにはまだ入っていません</p>
+
+---
+
+## ブラウザシミュレータの起動
+
+<div class="cols">
+<div>
+
+```sh
+cd browser-simulator
+
+# 初回だけ：ロボットのモデルを model/ に書き出す
+uv run export_web_model.py
+
+# 起動したままにする（Ctrl + c で停止）
+uv run python -m http.server 8090 \
+  --bind 127.0.0.1 --protocol HTTP/1.1
+```
+
+Chrome か Edge で http://127.0.0.1:8090/ を開き、ロボットが出れば OK
+
+<p class="small">macOS・Windows 共通。uv だけで動く。ライブラリは CDN から読むので、インターネットが要る</p>
+
+</div>
+<div>
+
+![w:520](images/browser-simulator-duel.jpg)
+
+<p class="small">ロボット対ロボット（<code>duel.html</code>）。場面は右上の歯車から切り替える</p>
+
+</div>
+</div>
