@@ -229,7 +229,7 @@ uv venv .reachy_mini_env --seed --python 3.12
 source .reachy_mini_env/bin/activate        # macOS
 .reachy_mini_env\Scripts\activate           # Windows
 
-# Reachy Mini SDK（v1.14.0）と、スクリプトが使うパッケージ
+# Reachy Mini SDK（v1.15.1）と、スクリプトが使うパッケージ
 git submodule update --init reachy_mini
 uv pip install -e "./reachy_mini[mujoco]"
 uv pip install soundfile python-dotenv openai torch torchaudio pillow
