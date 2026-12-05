@@ -161,7 +161,7 @@ def synthesize(client, text, path, voice="marin", instructions="ポジティブ�
         tts_response.stream_to_file(path)
 
 
-def get_frame(mini, timeout: float = 2.0):
+def get_frame(mini, timeout: float = 5.0):
     """カメラ画像を1枚取得する（BGR, shape (H, W, 3)）。取れなければ None。
 
     mini.media.get_frame() は 20ms しか待たないため、接続した直後は最初の画像が
@@ -231,8 +231,11 @@ async def run_tool_call(mini, call, registry=None):
     args = json.loads(call.arguments) if call.arguments else {}
 
     if call.name == "capture_camera_image":
-        image_data_url = capture_camera_image_data_url(mini)
-        return [{"type": "input_image", "image_url": image_data_url, "detail": "auto"}]
+        try:
+            image_data_url = capture_camera_image_data_url(mini)
+            return [{"type": "input_image", "image_url": image_data_url, "detail": "auto"}]
+        except RuntimeError as e:
+            return f"カメラ画像を取得できませんでした（{e}）。画像なしで答えてください。"
 
     if call.name == "play_robot_move":
         move_name = args["move_name"]
