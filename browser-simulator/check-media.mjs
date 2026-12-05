@@ -4,6 +4,7 @@
 //
 // 使い方（browser-simulator/ で、サーバーを立てたまま。screenshot.mjs と同じ）: node check-media.mjs
 import { chromium } from "playwright";
+import { fileURLToPath } from "node:url";
 import { mkdirSync, writeFileSync } from "node:fs";
 
 const base = process.env.BASE_URL ?? "http://127.0.0.1:8090"; // サーバーを別のポートで立てたときは BASE_URL で渡す
@@ -46,7 +47,7 @@ const save = (dataUrl, name) => writeFileSync(new URL(name, out), Buffer.from(da
 await page.evaluate(() => reachy.camera.setSource("robot"));
 await page.evaluate(() => reachy.setHeadPose({ pitch: 25 }));
 await page.waitForTimeout(2500);
-await page.screenshot({ path: new URL("scene-minimal.png", out).pathname });
+await page.screenshot({ path: fileURLToPath(new URL("scene-minimal.png", out)) });
 const robotFrame = await page.evaluate(() => reachy.camera.captureFrame());
 save(robotFrame, "robot-camera.jpg");
 result.robotCamera = { ...(await imageStats(robotFrame)), tracks: await page.evaluate(() => reachy.camera.getStream().getVideoTracks().length) };

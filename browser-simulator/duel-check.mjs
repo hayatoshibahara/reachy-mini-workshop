@@ -1,11 +1,12 @@
 // ロボット対ロボット（duel.html）をヘッドレスの Chromium で開き、対局が進むかを確かめて、画面を result/ に撮る。
-// 実際に OpenAI（手と台詞）と ElevenLabs（声）を呼ぶ。呼ぶのは、あいさつと最初の MOVES 手ぶんだけ（そこで閉じる）。
+// 実際に OpenAI（手と台詞と声）を呼ぶ。呼ぶのは、あいさつと最初の MOVES 手ぶんだけ（そこで閉じる）。
 // 記録（手、台詞、0.5 秒ごとの 2 台の動きと胴の yaw）は result/duel-check.json。
 //
 // 使い方（browser-simulator/ で。screenshot.mjs と同じく、先に npm ci と npx playwright install chromium）:
-//   OpenAI と ElevenLabs の鍵を持つ API のサーバー（/api/duel など。このリポジトリには入っていない）を起動しておく
+//   uv run serve_web.py を起動しておく（.env の OPENAI_API_KEY を使う）
 //   node duel-check.mjs
 import { chromium } from "playwright";
+import { fileURLToPath } from "node:url";
 import { mkdirSync, writeFileSync } from "node:fs";
 
 const MOVES = 2;
@@ -24,7 +25,7 @@ page.on("pageerror", (e) => logs.push(`pageerror: ${e.message}`));
 await page.goto(`${base}/duel.html`, { waitUntil: "load" });
 await page.waitForFunction(() => window.duel, null, { timeout: 90000 });
 await page.waitForTimeout(2000);
-await page.screenshot({ path: new URL("duel-init.png", out).pathname });
+await page.screenshot({ path: fileURLToPath(new URL("duel-init.png", out)) });
 
 // 0.5 秒ごとに、字幕と、2 台の再生中の動きと胴の yaw（rad）を記録する（聞く側が話す側を向いているかを見る）
 await page.evaluate(() => {
@@ -43,7 +44,7 @@ await page.click("#duel-toggle");
 await page.waitForFunction((n) => duel.game.moves.length >= n && !duel.match.thinking && document.getElementById("subtitle").hidden === false,
   MOVES, { timeout: 240000 });
 await page.waitForTimeout(1500);
-await page.screenshot({ path: new URL("duel-talking.png", out).pathname });
+await page.screenshot({ path: fileURLToPath(new URL("duel-talking.png", out)) });
 await page.waitForFunction((n) => duel.match.history.length >= 2 * n + 2 && document.getElementById("subtitle").hidden, MOVES, { timeout: 120000 })
   .catch(() => {});
 

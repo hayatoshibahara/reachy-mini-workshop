@@ -3,7 +3,7 @@
 // つなぎ方は OpenAI の GPT-Live の WebRTC の手引き（developers.openai.com の voice-webrtc?api=live、2026-12-02 に確認）の
 // ブラウザーの例のまま:
 //   1. マイクのトラックを RTCPeerConnection に足し、イベント用の data channel（名前は oai-events）を作る
-//   2. SDP offer を作り、ICE の候補が集まるのを待ってから、サーバー（src/exp/serve_web.py）の /api/session に送る
+//   2. SDP offer を作り、ICE の候補が集まるのを待ってから、サーバー（serve_web.py）の /api/session に送る
 //   3. 返ってきた SDP answer を当てる。data channel に session.started が来たら会話できる
 //   4. 終えるときは session.close を送り、session.closed が来てから片づける
 // 音声は WebRTC のメディア（マイク → OpenAI、OpenAI → <audio>）で流れ、data channel には流れない。

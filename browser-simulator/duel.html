@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
   ロボット対ロボットの四目並べ（ブラウザーの中のシミュレーション）。Reachy Mini 2 台が自動で対戦し、手を打つたびに声で掛け合う。
-  物理と描画は index.html と同じ（sim.js、renderer.js）。進行は duel.js、手と台詞と声はサーバー（src/exp/serve_web.py）。
+  物理と描画は index.html と同じ（sim.js、renderer.js）。進行は duel.js、手と台詞と声はサーバー（serve_web.py）。
   http://127.0.0.1:8090/duel.html を開く（serve_web.py で配る。台詞と声のために /api が要る）。
 -->
 <html lang="ja">
@@ -116,7 +116,7 @@
     <div id="view"></div>
     <div id="topbar">
       <span class="title">Reachy Mini 四目並べ対決</span>
-      <!-- ブラウザーに保存しない。サーバーを通って OpenAI に渡るだけ（手と台詞に使う。声は ElevenLabs のサーバーのキー） -->
+      <!-- ブラウザーに保存しない。サーバーを通って OpenAI に渡るだけ（手と台詞に使う。声と書き起こしは .env のキー） -->
       <input id="api-key" type="password" autocomplete="off" spellcheck="false"
         placeholder="OpenAI API キー（空欄ならサーバーのキー）" aria-label="OpenAI API キー" />
       <button id="duel-toggle" class="primary">対局を始める</button>

@@ -955,8 +955,7 @@ cd browser-simulator
 uv run export_web_model.py
 
 # 起動したままにする（Ctrl + c で停止）
-uv run python -m http.server 8090 \
-  --bind 127.0.0.1 --protocol HTTP/1.1
+uv run serve_web.py
 ```
 
 Chrome か Edge で http://127.0.0.1:8090/ を開き、ロボットが出れば OK

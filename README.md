@@ -127,11 +127,11 @@ MuJoCo シミュレータとは別に、ブラウザの中だけで動くシミ�
 
 ```sh
 cd browser-simulator
-uv run export_web_model.py                                                # 初回だけ: ロボットのモデルを model/ に書き出す
-uv run python -m http.server 8090 --bind 127.0.0.1 --protocol HTTP/1.1   # 起動したままにする（Ctrl + c で停止）
+uv run export_web_model.py         # 初回だけ: ロボットのモデルを model/ に書き出す
+uv run serve_web.py                # 起動したままにする（Ctrl + c で停止）
 ```
 
-ブラウザ（Chrome か Edge）で http://127.0.0.1:8090/ を開き、ロボットが表示されれば OK です。場面の切り替え、コンソールからの操作、注意点は [browser-simulator/README.md](browser-simulator/README.md) を見てください。ライブラリをインターネット（CDN）から読むので、オフラインでは開けません。
+ブラウザ（Chrome か Edge）で http://127.0.0.1:8090/ を開き、ロボットが表示されれば OK です。上の「会話を始める」で、`python/17_live.py` と同じ会話もできます（`.env` の `OPENAI_API_KEY` を使います）。場面の切り替え、コンソールからの操作、注意点は [browser-simulator/README.md](browser-simulator/README.md) を見てください。ライブラリをインターネット（CDN）から読むので、オフラインでは開けません。
 
 ## エージェントへの頼み方
 

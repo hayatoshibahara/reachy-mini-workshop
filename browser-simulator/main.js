@@ -236,7 +236,7 @@ function bindConnectFour(view, player, scene) {
 
 /**
  * 会話（gpt-live-1.1）の操作と、会話の中で裏側のモデルが呼ぶツール。ツールの名前と引数は、サーバー
- * （src/exp/serve_web.py）の CAMERA_TOOL と move_tool に合わせる
+ * （serve_web.py）の CAMERA_TOOL と move_tool に合わせる
  */
 function bindConversation(sim, player, media, settings, c4) {
   const button = document.getElementById("live-toggle");

@@ -33,10 +33,12 @@ uv run export_web_model.py
 ### 2. サーバーを起動する
 
 ```sh
-uv run python -m http.server 8090 --bind 127.0.0.1 --protocol HTTP/1.1
+uv run serve_web.py
 ```
 
-起動したままにします（`Ctrl + c` で停止）。
+起動したままにします（`Ctrl + c` で停止）。ページのファイルと、会話・四目並べ・ロボット 2 台の対局の API（`/api/...`）を 1 つのサーバーで出します（`serve_web.py`）。
+
+会話や対局を使うときは、リポジトリ直下の `.env` に `OPENAI_API_KEY` を書いておくか、ページの上の入力欄に API キーを入れます（入力欄が優先です）。会話の設定（`gpt-live-1.1` と、ツールを呼ぶ裏側の `gpt-5-nano`）は `python/17_live.py` と同じです。四目並べの手は `gpt-6-luna`、2 台の掛け合いの台詞は `gpt-5-nano`、声は `gpt-4o-mini-tts`、話しかけた声の書き起こしは `gpt-4o-mini-transcribe` が担当します（どれも OpenAI の API キー 1 つで動きます）。
 
 ### 3. ブラウザーで開く
 
@@ -47,7 +49,7 @@ Chrome か Edge で http://127.0.0.1:8090/ を開き（Safari と Firefox はま
 | http://127.0.0.1:8090/ | 机とロボット（`--scene minimal` と同じ） |
 | http://127.0.0.1:8090/?scene=empty | 床とロボットだけ（`--scene empty` と同じ） |
 | http://127.0.0.1:8090/?scene=connect4 | 四目並べの盤 |
-| http://127.0.0.1:8090/duel.html | ロボット 2 台の四目並べ（対局には API のサーバーが要ります） |
+| http://127.0.0.1:8090/duel.html | ロボット 2 台の四目並べ（「対局を始める」で、2 台が手を打ちながら声で掛け合う） |
 
 場面は、右上の歯車の設定からも切り替えられます。
 
@@ -75,11 +77,10 @@ reachy.microphone.level                        // マイクの音量
 
 ## 注意
 
-- **サーバーは `--protocol HTTP/1.1` で起動します。** HTTP/1.0（既定）だと、VS Code のポート転送を通したときにファイルの末尾が欠けることがあります
-- **8090 番のポートが使われていると、`Address already in use` で起動できません。** 別の番号（たとえば `8091`）で起動し、ブラウザーで開く URL もその番号にします
+- **8090 番のポートが使われていると起動できません。** `uv run serve_web.py --port 8091` のように別の番号で起動し、ブラウザーで開く URL もその番号にします
 - **最初の音が鳴らないことがあります。** ブラウザーは、ページを一度も操作していないと音を出させません。開いた直後の起動の音が鳴らなくても問題ありません
 - **カメラとマイクは `127.0.0.1`（localhost）か https でだけ使えます。** ほかの PC から IP アドレスで開くと使えません
-- **会話の機能は、このままでは使えません。** 「会話を始める」、四目並べで話す機能、ロボット 2 台の対局は、OpenAI API につなぐサーバーが要ります。静的なサーバーでは `/api/defaults` などが 404 になりますが、描画・操作・ダンス・エモーション・起動と停止はそのまま動きます
+- **`python -m http.server` でも開けますが、会話・四目並べの手・2 台の対局は動きません**（`/api/...` がないため）。描画・操作・ダンス・エモーション・起動と停止は動きます
 - **`model/` は Git に入れません**（`.gitignore`）。ロボットのメッシュはハードウェアの設計ファイルで、ライセンスが CC BY-NC-SA（非営利）のためです。各自の PC で `export_web_model.py` から書き出します
 
 ## テスト
@@ -108,5 +109,6 @@ node --test *.test.mjs
 | `settings.js` | 設定（場面、システムプロンプト） |
 | `scenes/` | このシミュレーター独自の場面（四目並べ、2 台の対局）。`export_web_model.py` が `model/scenes/` に写します |
 | `export_web_model.py` | `model/` を書き出すスクリプト |
+| `serve_web.py` | ページと API（会話、四目並べの手、2 台の対局の台詞・声・書き起こし）を出すサーバー |
 | `*.test.mjs`、`*.fixture.json` | テストと、公式の Python で出した期待値 |
 | `screenshot.mjs`、`check-*.mjs`、`duel-check.mjs` | ヘッドレスの Chromium でページを開いて確かめるスクリプト（Playwright）。結果は `result/` |

@@ -3,9 +3,10 @@
 //
 // 使い方（browser-simulator/ で）:
 //   npm ci && npx playwright install --with-deps chromium   # Chromium は playwright の版に合ったものが入る
-//   uv run python -m http.server 8090 --bind 127.0.0.1 --protocol HTTP/1.1 &   # 別の端末でもよい
+//   uv run serve_web.py &   # 別の端末でもよい
 //   node screenshot.mjs   # 8090 以外のポートなら BASE_URL=http://127.0.0.1:8091 node screenshot.mjs
 import { chromium } from "playwright";
+import { fileURLToPath } from "node:url";
 import { mkdirSync } from "node:fs";
 
 const base = process.env.BASE_URL ?? "http://127.0.0.1:8090"; // サーバーを別のポートで立てたときは BASE_URL で渡す
@@ -24,7 +25,7 @@ await page.waitForFunction(() => {
 }, null, { timeout: 90000 });
 await page.waitForTimeout(2500); // 物理が落ち着くのを待つ
 console.log("status:", await page.textContent("#status"));
-await page.screenshot({ path: new URL("init.png", out).pathname });
+await page.screenshot({ path: fileURLToPath(new URL("init.png", out)) });
 
 // 最後の 1 つは届かない姿勢（kinematics.test.mjs の 2 つ目）。false が返り、警告が出るはず
 const results = await page.evaluate(() => [
@@ -34,7 +35,7 @@ const results = await page.evaluate(() => [
 ]);
 console.log("calls:", results, "status:", await page.textContent("#status"));
 await page.waitForTimeout(2500);
-await page.screenshot({ path: new URL("moved.png", out).pathname });
+await page.screenshot({ path: fileURLToPath(new URL("moved.png", out)) });
 
 if (logs.length) console.log(logs.join("\n"));
 await browser.close();

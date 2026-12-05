@@ -8,6 +8,7 @@
 //
 // 使い方（browser-simulator/ で、サーバーを立てたまま。screenshot.mjs と同じ）: node check-moves.mjs
 import { chromium } from "playwright";
+import { fileURLToPath } from "node:url";
 import { mkdirSync, writeFileSync } from "node:fs";
 
 const base = process.env.BASE_URL ?? "http://127.0.0.1:8090"; // サーバーを別のポートで立てたときは BASE_URL で渡す
@@ -58,7 +59,7 @@ for (const [library, name] of [["dances", "chicken_peck"], ["emotions", "amazed1
   const pending = page.evaluate(([l, n]) => reachy.playMove(l, n), [library, name]);
   if (library === "emotions") {
     await page.waitForTimeout(1500);
-    await page.screenshot({ path: new URL("move-emotion.png", out).pathname });
+    await page.screenshot({ path: fileURLToPath(new URL("move-emotion.png", out)) });
   }
   const stats = await pending;
   stats.status = await page.textContent("#status");
@@ -75,7 +76,7 @@ for (const action of ["gotoSleep", "wakeUp", "wakeUp"]) {
   const pending = page.evaluate((a) => reachy[a](), action);
   if (action === "wakeUp" && power.length === 1) {
     await page.waitForTimeout(700);
-    await page.screenshot({ path: new URL("wake-up.png", out).pathname });
+    await page.screenshot({ path: fileURLToPath(new URL("wake-up.png", out)) });
   }
   const ok = await pending;
   await page.waitForTimeout(600); // 音量を測る間（50 ms ごと）を少し待つ
