@@ -1,5 +1,9 @@
 """音声・カメラデバイスの確認と、音量の設定。"""
 
+import sys
+
+sys.stdout.reconfigure(encoding="utf-8")
+
 import gi
 
 gi.require_version("Gst", "1.0")

@@ -12,10 +12,13 @@ LLM が答える位置はずれることがあるので、向いたあとにも�
 シミュレータのカメラを使うので、シミュレータを --headless なしで起動しておく（macOS は mjpython で起動する）。
 """
 
+import sys
+
+sys.stdout.reconfigure(encoding="utf-8")
+
 import base64
 import json
 import math
-import sys
 from io import BytesIO
 
 import numpy as np

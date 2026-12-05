@@ -1,5 +1,9 @@
 """音声を録音して検証し、recorded.wav に保存する。"""
 
+import sys
+
+sys.stdout.reconfigure(encoding="utf-8")
+
 import numpy as np
 import soundfile as sf
 from reachy_mini import ReachyMini

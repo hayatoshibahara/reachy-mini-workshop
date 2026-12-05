@@ -13,8 +13,11 @@ Reachy Mini の頭にはマイクが 4 つ並んだマイクアレイ（ReSpeake
 シミュレータにはマイクアレイがないので動かない。実機（Lite は USB で PC に接続、Wireless はネットワーク経由）で検証する。
 """
 
-import math
 import sys
+
+sys.stdout.reconfigure(encoding="utf-8")
+
+import math
 import time
 
 import requests

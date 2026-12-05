@@ -1,5 +1,10 @@
 """python/ 内の各スクリプトが共有するヘルパー。"""
 
+import sys
+
+sys.stdout.reconfigure(encoding="utf-8")
+sys.stderr.reconfigure(encoding="utf-8")
+
 import asyncio
 import base64
 import json

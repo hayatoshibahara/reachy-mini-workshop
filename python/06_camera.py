@@ -1,5 +1,9 @@
 """カメラで1枚撮影し、camera.jpg に保存して、正常に撮影できたかを表示する（ヘッドレスでも動作）。"""
 
+import sys
+
+sys.stdout.reconfigure(encoding="utf-8")
+
 import numpy as np
 from PIL import Image
 from reachy_mini import ReachyMini

@@ -1,5 +1,9 @@
 """GStreamer の初期化と、必要なプラグインの確認。"""
 
+import sys
+
+sys.stdout.reconfigure(encoding="utf-8")
+
 import gi
 
 gi.require_version("Gst", "1.0")
