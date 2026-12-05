@@ -1,9 +1,12 @@
-"""カメラで1枚撮影し、正常に撮影できたかを表示する（ヘッドレスでも動作）。"""
+"""カメラで1枚撮影し、camera.jpg に保存して、正常に撮影できたかを表示する（ヘッドレスでも動作）。"""
 
 import numpy as np
+from PIL import Image
 from reachy_mini import ReachyMini
 
-from common import get_frame
+from common import ROOT, get_frame
+
+IMAGE_PATH = ROOT / "camera.jpg"
 
 with ReachyMini(media_backend="default") as mini:
     frame = get_frame(mini)
@@ -11,6 +14,10 @@ with ReachyMini(media_backend="default") as mini:
 if frame is None:
     print("❌ カメラ画像を取得できませんでした（None）")
     raise SystemExit(1)
+
+# 色の順番は BGR なので、RGB に並べ替えてから保存する
+Image.fromarray(frame[:, :, ::-1]).save(IMAGE_PATH)
+print(f"保存先     : {IMAGE_PATH}")
 
 h, w, c = frame.shape
 print(f"shape      : {frame.shape}  (高さ {h} x 幅 {w}, {c}ch)")

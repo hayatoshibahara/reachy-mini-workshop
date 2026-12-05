@@ -8,6 +8,7 @@ gstreamer
 *.mp4
 __pycache__
 look_target.jpg
+camera.jpg
 node_modules
 slides/dist
 typescript/dist

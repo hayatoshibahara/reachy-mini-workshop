@@ -58,7 +58,7 @@ python python/01_move.py
 | `03_devices.py` | デバイス一覧、音量設定、カメラ仕様 | |
 | `04_record.py` | 5 秒録音して検証し、`recorded.wav` に保存 | |
 | `05_play.py` | `recorded.wav` をスピーカーで再生 | 先に `04` |
-| `06_camera.py` | カメラで 1 枚撮影し、画像の情報を表示 | |
+| `06_camera.py` | カメラで 1 枚撮影し、`camera.jpg` に保存して画像の情報を表示 | |
 | `07_transcribe.py` | `recorded.wav` を文字起こし | 先に `04`、API キー |
 | `08_response.py [テキスト]` | 文字起こしして回答を生成 | 先に `04`（テキスト指定なら不要）、API キー |
 | `09_tts.py [テキスト]` | 音声を生成して再生 | API キー |
