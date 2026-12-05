@@ -63,11 +63,11 @@ footer: Reachy Mini ワークショップ
 <div class="days">
 <div class="day">
 <div class="date">Day 1　12/6（日）</div>
-<div class="title">動かして確かめる</div>
+<div class="title">Reachy Mini を動かす</div>
 <ul>
 <li>Reachy Mini の開発環境をインストール</li>
 <li>スクリプトをシミュレータで動かして検証</li>
-<li>実機でテスト（3 人で交代しながら）</li>
+<li>実機でテスト（実機は 1 台のみ）</li>
 </ul>
 </div>
 <div class="day">
@@ -103,6 +103,16 @@ footer: Reachy Mini ワークショップ
 |---|---|---|
 | 価格 | $399 | $499 |
 | 動かし方 | PC と USB でつなぐ | 本体の Raspberry Pi CM4 で動く（バッテリー・Wi-Fi 付き） |
+
+<p class="small">ワークショップで使う実機は <b>Reachy Mini Lite</b>（PC と USB の有線でつなぐ）<br>
+<a href="https://pollen-robotics.com/reachy-mini/">公式サイト</a> ・ <a href="https://huggingface.co/docs/reachy_mini/v1.15.0/index">ドキュメント</a> ・ <a href="https://github.com/hayatoshibahara/reachy-mini-workshop">ライブラリ</a> ・ <a href="https://discord.gg/2bAhWfXme9">Discord コミュニティ</a></p>
+
+---
+
+## デモ動画：Reachy Mini の四目並べ
+
+- [人 vs ロボ](https://www.youtube.com/watch?v=Y-uu1TkxX8c)
+- [ロボ vs ロボ](https://www.youtube.com/watch?v=FqgG2AKXuK8)
 
 ---
 
@@ -257,6 +267,8 @@ codex     # Codex の場合
 ---
 
 ## OpenAI API キー
+
+キーを持っていない人は [Google Form（OpenAI API Key 取得申請）](https://docs.google.com/forms/d/e/1FAIpQLSdD2AbDWgN1eCjiYv9IXc7xZj2jsmJAcYBovTTgIqhGlly4nA/viewform) で申請してください。
 
 リポジトリ直下に `.env` を**自分で**作ります（Git には入りません）。キーはエージェントとの会話に貼らないでください。
 
@@ -483,7 +495,7 @@ frame = mini.media.get_frame()     # numpy 配列, (高さ, 幅, 3)
 rgb = frame[:, :, ::-1]            # 色の順番は BGR。表示や保存のときは RGB に並べ替える
 ```
 
-- ロボットの頭のカメラで 1 枚撮影し、画像の大きさや明るさを表示する
+- ロボットの頭のカメラで 1 枚撮影し、`camera.jpg` に保存して、そのパスと画像の大きさや明るさを表示する
 - シミュレータでは、ロボットの目線から見た 3D の景色が写る
 - 接続した直後は、まだ画像が届いておらず `None` になることがある
   → `python/common.py` の `get_frame()` は、届くまで少し待ってから返す
@@ -763,20 +775,19 @@ python python/15_doa.py     # Ctrl+C で終了
 </div>
 </div>
 
-<p class="small">スクリプトは書き換えなくてよい。SDK が手元のデーモンか、ネットワーク上のロボットかを自動で見つけてつなぐ。</p>
+<p class="small">ワークショップの実機は Reachy Mini Lite（左の手順）。スクリプトは書き換えなくてよい。SDK が手元のデーモンか、ネットワーク上のロボットかを自動で見つけてつなぐ。</p>
 
 ---
 
-## 実機で試すこと（3 人で交代）
+## 実機で試すこと
 
-実機は 1 台。**1 人が実機、ほかの 2 人はシミュレータで先へ**進み、順番に交代します。
+実機は **1 台のみ**です。
 
 | スクリプト | 実機で確かめること |
 |---|---|
 | `01_move` | 実際の動きの速さ・なめらかさ |
 | `04_record` → `05_play` | ロボットのマイクで録音し、頭のスピーカーから再生 |
 | `06_camera`, `14_look_at_object` | ロボットのカメラで撮影し、机の上の物の方を向く |
-| `15_doa` | 声がした方向に振り向く（**実機でしか動かない**） |
 | `16_conversation`, `17_live` | ロボットと声で会話する |
 
 <p class="small">シミュレータとの違い（遅れ・音の拾い方・カメラの写り）をメモしておくと、Day 2 のエージェント作りに役立ちます。</p>
@@ -837,6 +848,7 @@ python python/15_doa.py     # Ctrl+C で終了
 - **振り付けを作らせる**：「悲しいけど最後は元気になるダンス」を LLM に JSON で作らせて踊る
 - **自作のダンス**：`set_target` で sin 波を送り、頭とアンテナを 50Hz で動かす
 - **モデルを比べる**：`14_look_at_object.py` のモデルを変えて、位置の精度を比べる
+- **福岡市の観光用ロボット**：ローカルに保存した Markdown の観光情報をエージェントに読ませて、質問に答える
 
 ---
 
@@ -849,6 +861,8 @@ python python/15_doa.py     # Ctrl+C で終了
 3. **工夫したこと・苦労したこと**：エージェントにどう頼んだか、どこでつまずいたか
 4. **次にやりたいこと**
 
+作った作品は **GitHub で共有**します。
+
 <p class="small">うまく動かなかった部分も立派な発表のネタです。何を試して、何が分かったかを話してください。</p>
 
 ---
@@ -859,6 +873,7 @@ python python/15_doa.py     # Ctrl+C で終了
 - ローカルの LLM（Ollama など）だけで動かす
 - [Reachy Mini Conversation App](https://github.com/pollen-robotics/reachy_mini_conversation_app) を読んでみる
 - ロボットアーム（SO-101）と組み合わせて、物に触れられるようにする
+- 実機の Reachy Mini とブラウザ上のゲームで対戦（四目並べ：[人 vs ロボ](https://www.youtube.com/watch?v=Y-uu1TkxX8c) / [ロボ vs ロボ](https://www.youtube.com/watch?v=FqgG2AKXuK8)）
 
 ---
 
@@ -892,15 +907,15 @@ Discord コミュニティ: discord.gg/2bAhWfXme9</p>
 <div class="cols">
 <div>
 
-- **ブラウザ単体で動く**：物理（MuJoCo の WebAssembly 版）も描画（three.js）もブラウザの中。Python の仮想環境やデーモンは要らない
-- MuJoCo シミュレータと**同じロボットのモデル**（`reachy-mini` 1.15.1）なので、見た目と物理が同じ
-- 頭の逆運動学、ダンス・エモーションの再生、起動と停止は、公式のデーモンの処理をそのまま移したもの
+- **ブラウザ単体で動く**：物理（MuJoCo の WebAssembly 版）も描画（three.js）もブラウザの中。仮想環境やデーモンは不要
+- MuJoCo シミュレータと**同じロボットのモデル**（`reachy-mini` 1.15.1）
+- 逆運動学・ダンス・起動と停止は、公式デーモンの処理を移したもの
 - `browser-simulator/` にある
 
 </div>
 <div>
 
-![w:520](images/browser-simulator.jpg)
+![w:460](images/browser-simulator.jpg)
 
 <p class="small">デーモンではないので、<code>python/</code> のスクリプトや SDK からはつなげない。操作は画面と、ブラウザのコンソールの <code>reachy</code> から</p>
 
@@ -908,6 +923,8 @@ Discord コミュニティ: discord.gg/2bAhWfXme9</p>
 </div>
 
 ---
+
+<style scoped>table { font-size: 18px; }</style>
 
 ## 含まれるデモ
 
@@ -922,7 +939,7 @@ Discord コミュニティ: discord.gg/2bAhWfXme9</p>
 | 四目並べ | 人と Reachy Mini が対戦。会話中なら手の理由を話す | API サーバー |
 | ロボット対ロボット | 2 台が四目並べで対戦し、声で掛け合う（`duel.html`） | API サーバー |
 
-<p class="small">「なし」のデモは、静的なサーバーだけで動きます。API サーバー（OpenAI などにつなぐ）は、このリポジトリにはまだ入っていません</p>
+<p class="small">「なし」のデモは静的なサーバーだけで動く。API サーバー（OpenAI などにつなぐ）はまだ入っていない</p>
 
 ---
 

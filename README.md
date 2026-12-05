@@ -17,10 +17,12 @@ Reachy Mini SDK と OpenAI API を使い、「見て・聞いて・話して・�
 
 ## 資料
 
-- [スライド（Web）](https://hayatoshibahara.github.io/reachy-mini-workshop/) / [PDF](https://hayatoshibahara.github.io/reachy-mini-workshop/workshop.pdf)（原稿は [slides/workshop.md](slides/workshop.md)、Marp。`main` に push すると GitHub Pages に自動で反映されます）
+- [スライド（Web）](https://hayatoshibahara.github.io/reachy-mini-workshop/) / [PDF](https://hayatoshibahara.github.io/reachy-mini-workshop/workshop.pdf)
 - [Python 版: スクリプト一覧と実行方法](python/README.md)
 - [TypeScript 版: ブラウザの Web アプリと実行方法](typescript/README.md)
 - [ブラウザシミュレータ: 起動方法と使い方](browser-simulator/README.md)
+- [Reachy Mini 公式サイト](https://pollen-robotics.com/reachy-mini/) / [ドキュメント](https://huggingface.co/docs/reachy_mini/v1.15.0/index) / [ライブラリ](https://github.com/hayatoshibahara/reachy-mini-workshop) / [Discord コミュニティ](https://discord.gg/2bAhWfXme9)
+- デモ動画（Reachy Mini の四目並べ）: [人 vs ロボ](https://www.youtube.com/watch?v=Y-uu1TkxX8c) / [ロボ vs ロボ](https://www.youtube.com/watch?v=FqgG2AKXuK8)
 
 ## 事前に用意するもの
 
@@ -32,7 +34,7 @@ macOS または Windows の PC で進めます。次のものを、それぞれ�
 | [Git LFS](https://git-lfs.com) | 3D モデルなどの大きなファイルを取得する（インストール後に `git lfs install`） |
 | [uv](https://docs.astral.sh/uv/getting-started/installation/) | Python 3.12 と仮想環境を用意する |
 | [Claude Code](https://code.claude.com/docs) または [Codex](https://developers.openai.com/codex/cli) | コーディングエージェント（どちらか 1 つ） |
-| OpenAI API キー | 文字起こし・応答・音声合成などのスクリプトで使う |
+| OpenAI API キー | 文字起こし・応答・音声合成などのスクリプトで使う。持っていない人は [Google Form（OpenAI API Key 取得申請）](https://docs.google.com/forms/d/e/1FAIpQLSdD2AbDWgN1eCjiYv9IXc7xZj2jsmJAcYBovTTgIqhGlly4nA/viewform) で申請する |
 
 TypeScript 版も試す場合は、さらに [Node.js](https://nodejs.org/)（v22 以上）と、[Hugging Face](https://huggingface.co/) のアカウント・アクセストークン 2 つが必要です（[typescript/README.md](typescript/README.md#前提環境)）。
 
@@ -173,7 +175,7 @@ reachy-mini-workshop/
 
 ## 実機につなぐ
 
-スクリプトは書き換えずに、つなぐ先を変えるだけで実機でも動きます。TypeScript 版も、ロボットが Hugging Face にログインしていれば、同じ画面から中継サーバー経由でつながります。
+ワークショップで使う実機は **Reachy Mini Lite**（PC と USB の有線でつなぐ）です。スクリプトは書き換えずに、つなぐ先を変えるだけで実機でも動きます。TypeScript 版も、ロボットが Hugging Face にログインしていれば、同じ画面から中継サーバー経由でつながります。
 
 - **Reachy Mini Lite**: シミュレータを止め、ロボットを USB で PC につないで `reachy-mini-daemon` を起動する
 - **Reachy Mini（Wireless）**: シミュレータを止め、ロボットを PC と同じ Wi-Fi につなぐ（デーモンはロボット本体で動いている）
