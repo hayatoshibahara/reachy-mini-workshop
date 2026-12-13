@@ -280,7 +280,7 @@ OPENAI_API_KEY=sk-proj-xxxxxxxx
 
 | 用途 | モデル | スクリプト |
 |---|---|---|
-| 応答・ツール呼び出し | `gpt-5-nano` | 08, 11, 12, 16 |
+| 応答・ツール呼び出し | `gpt-6-luna` | 08, 11, 12, 16 |
 | 文字起こし / 音声合成 | `gpt-4o-mini-transcribe` / `gpt-4o-mini-tts` | 07, 09, 16 |
 | 画像の中の位置 | `gpt-5.6-luna` | 14 |
 | 全二重の音声会話 | `gpt-live-1.1` | 17 |
@@ -532,7 +532,7 @@ python python/08_response.py 今日の天気は？      # 文字を直接渡す�
 
 ```python
 response = client.responses.create(
-    model="gpt-5-nano",
+    model="gpt-6-luna",
     instructions=REACHY_MINI_SYSTEM_PROMPT,   # ロボットの性格と話し方のルール
     input=text,
 )

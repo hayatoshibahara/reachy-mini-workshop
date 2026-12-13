@@ -41,7 +41,7 @@ export const sleep = (ms: number, signal?: AbortSignal) =>
 // ─── モデルとプロンプト（Python 版と同じ） ───────────────────────────────
 
 export const STT_MODEL = 'gpt-4o-mini-transcribe-2025-12-15';
-export const LLM_MODEL = 'gpt-5-nano';
+export const LLM_MODEL = 'gpt-6-luna';
 export const TTS_MODEL = 'gpt-4o-mini-tts';
 
 export const REACHY_MINI_SYSTEM_PROMPT = `\

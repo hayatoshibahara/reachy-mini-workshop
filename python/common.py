@@ -20,7 +20,7 @@ RECORDED_PATH = ROOT / "recorded.wav"
 RESPONSE_PATH = ROOT / "response.wav"
 
 STT_MODEL = "gpt-4o-mini-transcribe-2025-12-15"
-LLM_MODEL = "gpt-5-nano"
+LLM_MODEL = "gpt-6-luna"
 TTS_MODEL = "gpt-4o-mini-tts"
 
 REACHY_MINI_SYSTEM_PROMPT = """\

@@ -47,7 +47,7 @@ from prompts import CAMERA_TOOL, OPENING_CUE, TEACHER_INSTRUCTIONS, TRIGGERS, VI
 ROOT = Path(__file__).resolve().parent.parent
 
 LIVE_MODEL = "gpt-live-1.1"
-VISION_MODEL = "gpt-5-nano"  # カメラ担当（delegation）のモデル
+VISION_MODEL = "gpt-6-luna"  # カメラ担当（delegation）のモデル
 VOICE = "marin"
 LIVE_RATE = 16000  # Live API の WebSocket は 16000 / 24000Hz のモノラル 16bit PCM
 MIN_CONFIDENCE = 0.45  # Decisions の答えをどのくらい信じたら動くか
@@ -166,7 +166,7 @@ class TeacherSession:
             },
         }
         if self.fast_vision:  # 考える量を減らして、カメラの答えを速く返す
-            config["delegation"]["responses"]["reasoning"] = {"effort": "minimal"}
+            config["delegation"]["responses"]["reasoning"] = {"effort": "none"}  # gpt-6-luna は minimal に非対応
         if self.use_triggers:
             config["triggers"] = TRIGGERS
         return config

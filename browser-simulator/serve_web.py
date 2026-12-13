@@ -45,7 +45,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 
 LIVE_MODEL = "gpt-live-1.1"
-LLM_MODEL = "gpt-5-nano"  # python/common.py の LLM_MODEL と同じ
+LLM_MODEL = "gpt-6-luna"  # python/common.py の LLM_MODEL と同じ
 
 # 会話のモデル（フロント）への既定の指示。python/17_live.py の LIVE_INSTRUCTIONS と同じ
 LIVE_INSTRUCTIONS = """\

@@ -38,7 +38,7 @@ uv run serve_web.py
 
 起動したままにします（`Ctrl + c` で停止）。ページのファイルと、会話・四目並べ・ロボット 2 台の対局の API（`/api/...`）を 1 つのサーバーで出します（`serve_web.py`）。
 
-会話や対局を使うときは、リポジトリ直下の `.env` に `OPENAI_API_KEY` を書いておくか、ページの上の入力欄に API キーを入れます（入力欄が優先です）。会話の設定（`gpt-live-1.1` と、ツールを呼ぶ裏側の `gpt-5-nano`）は `python/17_live.py` と同じです。四目並べの手は `gpt-6-luna`、2 台の掛け合いの台詞は `gpt-5-nano`、声は `gpt-4o-mini-tts`、話しかけた声の書き起こしは `gpt-4o-mini-transcribe` が担当します（どれも OpenAI の API キー 1 つで動きます）。
+会話や対局を使うときは、リポジトリ直下の `.env` に `OPENAI_API_KEY` を書いておくか、ページの上の入力欄に API キーを入れます（入力欄が優先です）。会話の設定（`gpt-live-1.1` と、ツールを呼ぶ裏側の `gpt-6-luna`）は `python/17_live.py` と同じです。四目並べの手は `gpt-6-luna`、2 台の掛け合いの台詞も `gpt-6-luna`、声は `gpt-4o-mini-tts`、話しかけた声の書き起こしは `gpt-4o-mini-transcribe` が担当します（どれも OpenAI の API キー 1 つで動きます）。
 
 ### 3. ブラウザーで開く
 
