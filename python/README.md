@@ -75,6 +75,26 @@ python python/01_move.py
 
 `17_live.py` の応用として、英語の先生エージェントを [english_teacher/](../english_teacher/README.md) に置いています（`python english_teacher/teacher.py`）。感情の動きを声と並行して出すなど、遅延を減らしています。
 
+### SO-101 アームで箱を持ち上げる（`18_so101_box_lift.py`）
+
+Claude（Agent SDK + Sonnet）が、頭上カメラと手首カメラの画像を見ながら SO-101 アームを動かし、机の上の木の箱を持ち上げます。アームの部品は [so101.py](so101.py) にまとめてあり、Reachy Mini と話してアームに頼む [robot_arm/](../robot_arm/README.md) と共有しています。学習済みの方策は使わず、「少し動かす → 見る」を繰り返します。`--reachy` を付けると、Reachy Mini が頭とアンテナで反応します（daemon の起動が必要）。
+
+```sh
+# 追加のインストール
+uv pip install "lerobot[feetech]" claude-agent-sdk
+
+# アームのキャリブレーション（初回だけ。Windows は先に $env:PYTHONUTF8 = "1"）
+lerobot-calibrate --robot.type=so101_follower --robot.port=COM4 --robot.id=reachy_arm
+
+python python/18_so101_box_lift.py --check   # 接続だけ確認（トルクなし、so101_top.jpg / so101_wrist.jpg を保存）
+python python/18_so101_box_lift.py           # 箱を持ち上げる（Ctrl+C で休止姿勢に戻って停止）
+python python/18_so101_box_lift.py --reachy  # Reachy Mini も一緒に
+```
+
+- 認証: この PC の Claude Code にログインしていれば、そのサブスクリプションの範囲で動きます（API キーは不要）。API の従量課金で動かしたいときだけ、`.env` に `ANTHROPIC_API_KEY` を書きます。
+- カメラの番号は `--top` / `--wrist`（既定 2 / 1）で変えられます。番号は `lerobot-find-cameras opencv` で確認します。
+- 1 回の実行は、API 料金に換算した目安で `--budget`（既定 3 USD）を超えると止まります。サブスクリプションで動かす場合、この金額が請求されるわけではありません。
+
 ## トラブルシューティング
 
 - 録音に失敗する場合（macOS）: 「システム設定 → プライバシーとセキュリティ → マイク」で、使用中のターミナルまたはエディタをオフ → オンにして再起動します。

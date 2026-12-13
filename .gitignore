@@ -9,6 +9,8 @@ gstreamer
 __pycache__
 look_target.jpg
 camera.jpg
+so101_*.jpg
 node_modules
 slides/dist
 typescript/dist
+robot_arm/session.log
