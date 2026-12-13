@@ -73,6 +73,8 @@ python python/01_move.py
 
 `common.py` は各スクリプトが共有するヘルパーで、単体では実行しません。
 
+`17_live.py` の応用として、英語の先生エージェントを [english_teacher/](../english_teacher/README.md) に置いています（`python english_teacher/teacher.py`）。感情の動きを声と並行して出すなど、遅延を減らしています。
+
 ## トラブルシューティング
 
 - 録音に失敗する場合（macOS）: 「システム設定 → プライバシーとセキュリティ → マイク」で、使用中のターミナルまたはエディタをオフ → オンにして再起動します。

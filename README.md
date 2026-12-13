@@ -15,12 +15,15 @@ Reachy Mini SDK と OpenAI API を使い、「見て・聞いて・話して・�
 
 このほかに、ブラウザ単体で動く [ブラウザシミュレータ](browser-simulator/README.md)（`browser-simulator/`）もあります。MuJoCo シミュレータと同じロボットのモデルを使い、画面のスライダーやボタン、ダンス・エモーションで Reachy Mini を動かして眺められます。デーモンではないので、Python 版・TypeScript 版のお手本からはつなげません。
 
+応用例として、英語初心者向けの英語の先生エージェント [English Teacher](english_teacher/README.md)（`english_teacher/`）もあります。`gpt-live-1.1` で聞きながら話し、カメラで見せた物の英単語を教え、気持ちに合わせて体を動かします。`17_live.py` の「動きと声が順番に起きて遅れる」点を改善しています。
+
 ## 資料
 
 - [スライド（Web）](https://hayatoshibahara.github.io/reachy-mini-workshop/) / [PDF](https://hayatoshibahara.github.io/reachy-mini-workshop/workshop.pdf)
 - [Python 版: スクリプト一覧と実行方法](python/README.md)
 - [TypeScript 版: ブラウザの Web アプリと実行方法](typescript/README.md)
 - [ブラウザシミュレータ: 起動方法と使い方](browser-simulator/README.md)
+- [English Teacher: 英語の先生エージェントの実行方法と仕組み](english_teacher/README.md)
 - [Reachy Mini 公式サイト](https://pollen-robotics.com/reachy-mini/) / [ドキュメント](https://huggingface.co/docs/reachy_mini/v1.15.0/index) / [ライブラリ](https://github.com/hayatoshibahara/reachy-mini-workshop) / [Discord コミュニティ](https://discord.gg/2bAhWfXme9)
 - デモ動画（Reachy Mini の四目並べ）: [人 vs ロボ](https://www.youtube.com/watch?v=Y-uu1TkxX8c) / [ロボ vs ロボ](https://www.youtube.com/watch?v=FqgG2AKXuK8)
 
@@ -155,6 +158,16 @@ uv run serve_web.py                # 起動したままにする（Ctrl + c で�
 ほかのお題は、スライドの Day 2 を見てください。
 
 > [!NOTE]
+### 8. 英語の先生エージェントを試す（任意）
+
+Python 版の `17_live.py` まで動かしたら、その応用の英語の先生エージェントを試せます。シミュレータ（または実機）を起動したまま、リポジトリ直下で実行します（`.env` の `OPENAI_API_KEY` を使います）。
+
+```sh
+python english_teacher/teacher.py
+```
+
+先生のあいさつから授業が始まるので、英語で話しかけます。物をカメラに見せて "What's this?" と聞くと、英単語を教えてくれます。仕組みと調整のしかたは [english_teacher/README.md](english_teacher/README.md) を見てください。
+
 > `reachy_mini/` の中には SDK 開発用の `AGENTS.md` / `CLAUDE.md` があり、「JS アプリを作る」「`reachy-mini-app-assistant` でアプリを作る」といった指示が書かれています。このワークショップでは、それには従わず `python/` のスクリプトや `typescript/src/demos/` のデモをお手本にして進めます。エージェントがアプリの雛形を作ろうとしたら、「`python/` のスクリプトと同じ形で作って」（TypeScript 版なら「`typescript/src/demos/` に足して」）と伝えてください。
 
 ## ディレクトリ構成
@@ -164,6 +177,7 @@ reachy-mini-workshop/
 ├── python/          # Python 版: お手本のスクリプト（01〜17）と共通ヘルパー common.py
 ├── typescript/      # TypeScript 版: ブラウザで動く Web アプリ（src/demos/ にデモ 01〜17）
 ├── browser-simulator/ # ブラウザの中だけで動くシミュレータ（model/ は export_web_model.py で書き出す）
+├── english_teacher/ # 応用例: gpt-live-1.1 で話す英語の先生エージェント
 ├── reachy_mini/     # Reachy Mini SDK（サブモジュール、v1.15.1）
 ├── slides/          # ワークショップのスライド（Marp、`npm run dev` でプレビュー）
 ├── .github/         # スライドを GitHub Pages にデプロイするワークフロー
